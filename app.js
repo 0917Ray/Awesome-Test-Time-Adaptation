@@ -58,6 +58,7 @@
     years: new Set(),
     venues: new Set(),
     topics: new Set(),
+    openSummaries: new Set(),
     sortBy: "chronological",
     query: ""
   };
@@ -88,6 +89,7 @@
   const resetBtn = document.getElementById("reset-filters-btn");
   const resultsCountEl = document.getElementById("results-count");
   const activeSummaryEl = document.getElementById("active-summary");
+  const toggleAllSummariesBtn = document.getElementById("toggle-all-summaries-btn");
 
   const spineTocHeadingEl = document.getElementById("spine-toc-heading");
   const spineTocNavEl = document.getElementById("spine-toc-nav");
@@ -403,10 +405,23 @@
     resetBtn.hidden = !hasAnyActiveFilter();
 
     if (!filtered.length) {
+      if (toggleAllSummariesBtn) toggleAllSummariesBtn.hidden = true;
       proseEl.innerHTML = '<p class="empty-state">' + escapeHtml(dict.emptyState) + "</p>";
       rebuildToc();
       return;
     }
+
+    function updateToggleAllLabel() {
+      if (!toggleAllSummariesBtn) return;
+      toggleAllSummariesBtn.hidden = false;
+      const allOpen = filtered.every(function (p) {
+        return state.openSummaries.has(p.id);
+      });
+      toggleAllSummariesBtn.textContent = allOpen
+        ? t().collapseAllSummaries
+        : t().expandAllSummaries;
+    }
+    updateToggleAllLabel();
 
     const tableRowsHtml = filtered
       .map(function (p) {
@@ -431,12 +446,17 @@
     const copyIconSvg =
       '<svg class="bib-copy-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.25" y="5.25" width="8.5" height="8.5" stroke="currentColor" stroke-width="1.4"/><path d="M10.75 5.25V2.25H2.25V10.75H5.25" stroke="currentColor" stroke-width="1.4"/></svg>';
 
+    const chevronIconSvg =
+      '<svg class="paper-summary-chevron" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.25 2.5L8 6L4.25 9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
     const entriesHtml = filtered
       .map(function (p) {
         const authors = isZh ? p.authors_zh || p.authors_en : p.authors_en || p.authors_zh;
         const affils = isZh ? p.affiliations_zh || p.affiliations_en : p.affiliations_en || p.affiliations_zh;
         const honorFull = isZh ? p.honor_zh || p.honor_en : p.honor_en || p.honor_zh;
+        const mech = isZh ? p.mechanism_zh || p.mechanism_en : p.mechanism_en || p.mechanism_zh;
         const takeawayHtml = isZh ? p.takeaway_zh || p.takeaway_en : p.takeaway_en || p.takeaway_zh;
+        const isOpenAttr = state.openSummaries.has(p.id) ? " open" : "";
 
         const venueAct = state.venues.has(p.venue) ? " is-active" : "";
         const yearAct = state.years.has(p.yearStr) ? " is-active" : "";
@@ -518,9 +538,27 @@
           topicsBtnsHtml +
           "</dd>" +
           "</dl>" +
+          '<details class="paper-summary" data-summary-id="' +
+          escapeHtml(p.id) +
+          '"' +
+          isOpenAttr +
+          ">" +
+          '<summary class="paper-summary-toggle">' +
+          chevronIconSvg +
+          '<span class="paper-summary-label">' +
+          escapeHtml(dict.summaryLabel) +
+          "</span>" +
+          '<span class="slash-sep paper-summary-sep" aria-hidden="true">·</span>' +
+          '<span class="paper-summary-teaser">' +
+          escapeHtml(mech) +
+          "</span>" +
+          "</summary>" +
+          '<div class="paper-summary-body">' +
           '<p class="paper-takeaway">' +
           takeawayHtml +
           "</p>" +
+          "</div>" +
+          "</details>" +
           '<div class="paper-actions">' +
           '<div class="paper-links">' +
           '<a href="' +
@@ -616,6 +654,17 @@
         toggleMultiSelect(state.topics, btn.getAttribute("data-inline-topic"));
         renderFilterAxes();
         renderContent();
+      });
+    });
+
+    /* Bind <details> summary toggle state tracking */
+    proseEl.querySelectorAll("details[data-summary-id]").forEach(function (det) {
+      det.addEventListener("toggle", function () {
+        const pid = det.getAttribute("data-summary-id");
+        if (!pid) return;
+        if (det.open) state.openSummaries.add(pid);
+        else state.openSummaries.delete(pid);
+        updateToggleAllLabel();
       });
     });
 
@@ -751,6 +800,12 @@
       state.query = qParam;
       searchInput.value = qParam;
     }
+    const expandParam = params.get("expand");
+    if (expandParam === "all") {
+      papers.forEach((p) => state.openSummaries.add(p.id));
+    } else if (expandParam) {
+      parseMultiParam(expandParam).forEach((pid) => state.openSummaries.add(pid));
+    }
   } catch (e) {}
 
   langBtns.forEach(function (btn) {
@@ -801,6 +856,22 @@
     renderFilterAxes();
     renderContent();
   });
+
+  if (toggleAllSummariesBtn) {
+    toggleAllSummariesBtn.addEventListener("click", function () {
+      const visibleDet = Array.prototype.slice.call(proseEl.querySelectorAll("details[data-summary-id]"));
+      const allOpen = visibleDet.length > 0 && visibleDet.every(function (d) { return d.open; });
+      visibleDet.forEach(function (d) {
+        const pid = d.getAttribute("data-summary-id");
+        d.open = !allOpen;
+        if (pid) {
+          if (!allOpen) state.openSummaries.add(pid);
+          else state.openSummaries.delete(pid);
+        }
+      });
+      toggleAllSummariesBtn.textContent = !allOpen ? t().collapseAllSummaries : t().expandAllSummaries;
+    });
+  }
 
   window.addEventListener("scroll", syncActiveToc, { passive: true });
 

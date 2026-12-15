@@ -15,6 +15,7 @@ Usage:
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
 from pathlib import Path
@@ -126,6 +127,13 @@ def strip_html(text: str) -> str:
     return re.sub(r"<[^>]+>", "", text or "").strip()
 
 
+def html_to_md(text: str) -> str:
+    s = text or ""
+    s = re.sub(r"<(?:strong|b)>(.*?)</(?:strong|b)>", r"**\1**", s, flags=re.DOTALL)
+    s = re.sub(r"<(?:em|i)>(.*?)</(?:em|i)>", r"*\1*", s, flags=re.DOTALL)
+    return re.sub(r"<[^>]+>", "", s).strip()
+
+
 def venue_badge(p: dict[str, Any]) -> str:
     venue_url = str(p.get("venue_url") or "")
     short = str(p.get("venue_short_label") or p.get("venue") or "Paper")
@@ -142,26 +150,41 @@ def venue_badge(p: dict[str, Any]) -> str:
     return f"[![{short}](https://img.shields.io/badge/Paper-{short}-005a9c)]({venue_url})"
 
 
+def clean_topic_scope(desc: str) -> str:
+    s = (desc or "").strip().rstrip(".")
+    s = re.sub(r"^Methods\s+(?:capable\s+of\s+)?", "", s, flags=re.IGNORECASE)
+    if s:
+        s = s[0].upper() + s[1:]
+    return s
+
+
 def generate_readme(papers: list[dict[str, Any]], topics_meta: list[dict[str, str]]) -> str:
     years = sorted({int(p["year"]) for p in papers}, reverse=True)
     by_year: dict[int, list[dict[str, Any]]] = {y: [] for y in years}
     for p in papers:
         by_year[int(p["year"])].append(p)
 
-    year_rows = []
+    year_lines = []
     for y in years:
-        methods = ", ".join(item["method"] for item in by_year[y])
-        year_rows.append(f"| [{y}](#year-{y}) | {len(by_year[y])} | {methods} |")
-    year_table = "\n".join(year_rows)
+        method_links = []
+        for item in by_year[y]:
+            honor_tag = f" {item['honor_short']}" if item.get("honor_short") else ""
+            method_links.append(f"[{item['method']}](#{item['id']}) *({item['venue']}{honor_tag})*")
+        count_label = "1 paper" if len(by_year[y]) == 1 else f"{len(by_year[y])} papers"
+        year_lines.append(f"- **[`{y}`](#year-{y})** · *{count_label}* — " + " · ".join(method_links))
+    year_index_md = "\n".join(year_lines)
 
     topic_rows = []
     for tm in topics_meta:
         tid = tm["id"]
-        matched = [p["method"] for p in papers if tid in (p.get("topics") or [])]
+        matched = [p for p in papers if tid in (p.get("topics") or [])]
         if matched:
             anchor = re.sub(r"[^a-z0-9]+", "-", tid.lower()).strip("-")
+            scope = clean_topic_scope(tm.get("desc", ""))
+            methods_md = " · ".join(f"[{p['method']}](#{p['id']})" for p in matched)
+            topic_label = tm["en"].replace(" ", "&nbsp;")
             topic_rows.append(
-                f"| {tm.get('icon', '🧩')} | [{tm['en']}](TOPICS.md#{anchor}) | {', '.join(matched)} |"
+                f"| [**{topic_label}**](TOPICS.md#{anchor}) | {scope} | {methods_md} |"
             )
     topic_table = "\n".join(topic_rows)
 
@@ -172,35 +195,42 @@ def generate_readme(papers: list[dict[str, Any]], topics_meta: list[dict[str, st
             star = "⭐ " if p.get("landmark") else ""
             honor = f" ({p['honor_short']})" if p.get("honor_short") else ""
             topic_chips = " ".join(f"`{tp}`" for tp in (p.get("topics") or []))
-            badges = []
+
+            links = []
+            if p.get("venue_url"):
+                links.append(f"[\\[Paper\\]]({p['venue_url']})")
             if p.get("arxiv_url"):
-                badges.append(
-                    f"[![arXiv](https://img.shields.io/badge/arXiv-{p['arxiv_id']}-b31b1b?logo=arxiv&logoColor=white)]({p['arxiv_url']})"
-                )
-            vb = venue_badge(p)
-            if vb:
-                badges.append(vb)
+                links.append(f"[\\[arXiv\\]]({p['arxiv_url']})")
             if p.get("code_url"):
-                badges.append(
-                    f"[![Code](https://img.shields.io/badge/Code-GitHub-181717?logo=github)]({p['code_url']})"
-                )
+                links.append(f"[\\[Code\\]]({p['code_url']})")
             if p.get("project_url"):
-                badges.append(
-                    f"[![Project](https://img.shields.io/badge/Project-Website-0969da?logo=googlechrome&logoColor=white)]({p['project_url']})"
-                )
-            badges_str = " ".join(badges)
-            summary_plain = strip_html(str(p.get("takeaway_en") or p.get("mechanism_en") or ""))
+                links.append(f"[\\[Project\\]]({p['project_url']})")
+            links_str = f" · {' '.join(links)}" if links else ""
+
+            mechanism_plain = strip_html(str(p.get("mechanism_en") or "Core idea & metadata"))
+            mechanism_html = html.escape(mechanism_plain, quote=False)
+            authors_escaped = str(p.get("authors_en") or "").replace("*", r"\*")
+            affiliations_md = f" *({p['affiliations_en']})*" if p.get("affiliations_en") else ""
+            summary_md = html_to_md(str(p.get("takeaway_en") or p.get("mechanism_en") or ""))
+
+            quote_lines = [f"  > **Authors:** {authors_escaped}{affiliations_md}"]
+            if topic_chips:
+                quote_lines.extend(["  >", f"  > **Topics:** {topic_chips}"])
+            if summary_md:
+                quote_lines.extend(["  >", f"  > {summary_md}"])
+            quote_block = "\n".join(quote_lines)
 
             entry = (
                 f'<a id="{p["id"]}"></a>\n'
-                f"- {star}**{p['method']}** - *{p['title']}*. **{p['venue']} {p['year']}{honor}**. {topic_chips}\n"
-                f"  {badges_str}\n"
-                f"  - *Authors:* {p['authors_en']} ({p['affiliations_en']})\n"
-                f"  - {summary_plain}"
+                f"- {star}**{p['method']}** · *{p['title']}* · **{p['venue']} {p['year']}{honor}**{links_str}\n"
+                f"  <details>\n"
+                f"  <summary>Details · <i>{mechanism_html}</i></summary>\n\n"
+                f"{quote_block}\n\n"
+                f"  </details>"
             )
             entries_md.append(entry)
 
-        sec = f'<a id="year-{y}"></a>\n\n### 🗓️ {y}\n\n' + "\n\n".join(entries_md)
+        sec = f'<a id="year-{y}"></a>\n\n### {y}\n\n' + "\n\n".join(entries_md)
         year_sections.append(sec)
 
     papers_by_year_md = "\n\n".join(year_sections)
@@ -227,19 +257,17 @@ def generate_readme(papers: list[dict[str, Any]], topics_meta: list[dict[str, st
 
 > 💡 **Tip:** Visit the [**Interactive Web Explorer**]({SITE_URL}) to filter papers simultaneously across multiple **years**, **venues**, and **research topics**, switch between **English / 中文**, and copy verified **BibTeX** citations in one click.
 
-### 🗓️ By Year
+### By Topic
 
-| Year | Papers | Methods |
-| --- | :---: | --- |
-{year_table}
+See [**TOPICS.md**](TOPICS.md) for the complete topic-grouped index.
 
-### 🧩 By Topic
-
-See [TOPICS.md](TOPICS.md) for the full topic-grouped index:
-
-| Icon | Topic | Methods |
-| --- | --- | --- |
+| Topic | Focus & Formulation | Methods |
+| :--- | :--- | :--- |
 {topic_table}
+
+### By Year
+
+{year_index_md}
 
 ---
 
@@ -285,14 +313,14 @@ def generate_topics_md(papers: list[dict[str, Any]], topics_meta: list[dict[str,
             )
         sec = (
             f'<a id="{anchor}"></a>\n\n'
-            f"## {tm.get('icon', '🧩')} {tm['en']}\n\n"
+            f"## {tm['en']}\n\n"
             f"{tm.get('desc', '')}\n\n"
             + "\n".join(items)
         )
         sections.append(sec)
 
     body = "\n\n".join(sections)
-    return f"""# 🧩 Topics in Test-Time Adaptation
+    return f"""# Topics in Test-Time Adaptation
 
 Topic-oriented index generated automatically from [`data/papers.yml`](data/papers.yml). You can also filter by multiple topics interactively on the [Awesome TTA Website]({SITE_URL}).
 

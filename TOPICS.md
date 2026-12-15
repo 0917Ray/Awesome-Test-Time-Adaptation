@@ -1,10 +1,10 @@
-# 🧩 Topics in Test-Time Adaptation
+# Topics in Test-Time Adaptation
 
 Topic-oriented index generated automatically from [`data/papers.yml`](data/papers.yml). You can also filter by multiple topics interactively on the [Awesome TTA Website](https://0917ray.github.io/Awesome-Test-Time-Adaptation/).
 
 <a id="entropy-minimization"></a>
 
-## 📉 Entropy Minimization
+## Entropy Minimization
 
 Methods driven by prediction Shannon entropy, marginal view entropy, or confidence-selected entropy minimization.
 
@@ -16,7 +16,7 @@ Methods driven by prediction Shannon entropy, marginal view entropy, or confiden
 
 <a id="online-stream"></a>
 
-## 🔄 Online Stream
+## Online Stream
 
 Methods updating model statistics or parameters online across incoming unlabeled test batches or streams.
 
@@ -27,7 +27,7 @@ Methods updating model statistics or parameters online across incoming unlabeled
 
 <a id="single-sample"></a>
 
-## 🎯 Single-Sample
+## Single-Sample
 
 Methods capable of adapting from a single test example (instance-wise augmentation or batch-size-1 streams).
 
@@ -37,7 +37,7 @@ Methods capable of adapting from a single test example (instance-wise augmentati
 
 <a id="stability-anti-forgetting"></a>
 
-## 🛡️ Stability & Anti-Forgetting
+## Stability & Anti-Forgetting
 
 Methods addressing unreliable gradients, catastrophic forgetting, flat minima, or wild distribution shifts.
 
@@ -46,7 +46,7 @@ Methods addressing unreliable gradients, catastrophic forgetting, flat minima, o
 
 <a id="vlm-prompt"></a>
 
-## 👁️ VLM & Prompt
+## VLM & Prompt
 
 Methods adapting pretrained Vision-Language Models (such as CLIP) via test-time prompt tuning or caches.
 
@@ -54,7 +54,7 @@ Methods adapting pretrained Vision-Language Models (such as CLIP) via test-time 
 
 <a id="energy-generative"></a>
 
-## ⚡ Energy & Generative
+## Energy & Generative
 
 Methods aligning test distributions through energy-based models (EBMs) or generative objectives.
 
