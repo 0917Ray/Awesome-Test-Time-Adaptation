@@ -33,8 +33,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet README.md TOPICS.md papers-data.js index.html; then
-            git add README.md TOPICS.md papers-data.js index.html
+          if [ -n "$(git status --porcelain README.md TOPICS.md papers-data.js index.html assets/)" ]; then
+            git add README.md TOPICS.md papers-data.js index.html assets/
             git commit -m "chore: sync generated README, TOPICS, and site bundle [skip ci]"
             git push
           fi

@@ -1,55 +1,74 @@
 <div align="center">
 
-# 🧭 Awesome Test-Time Adaptation
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/masthead-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/masthead-light.svg">
+  <img alt="Awesome Test-Time Adaptation" src="assets/masthead-light.svg" width="100%">
+</picture>
 
-[![Awesome](https://awesome.re/badge-flat2.svg)](https://awesome.re)
-[![Website](https://img.shields.io/badge/Website-Interactive%20Explorer-02797C?logo=googlechrome&logoColor=white)](https://0917ray.github.io/Awesome-Test-Time-Adaptation/)
-[![GitHub stars](https://img.shields.io/github/stars/0917Ray/Awesome-Test-Time-Adaptation?style=social)](https://github.com/0917Ray/Awesome-Test-Time-Adaptation/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/0917Ray/Awesome-Test-Time-Adaptation?logo=github)](https://github.com/0917Ray/Awesome-Test-Time-Adaptation/commits/main)
-[![License: CC0-1.0](https://img.shields.io/badge/License-CC0--1.0-blue.svg)](LICENSE)
+<br>
 
-**A curated, proceedings-verified collection of landmark Test-Time Adaptation (TTA) papers.**
+[![Interactive Explorer](https://img.shields.io/badge/Interactive_Explorer-Website_%E2%86%97-971B49?style=flat-square&labelColor=0C1B1C)](https://0917ray.github.io/Awesome-Test-Time-Adaptation/)
+[![Awesome](https://img.shields.io/badge/Awesome-TTA-02797C?style=flat-square&labelColor=0C1B1C)](https://awesome.re)
+[![GitHub stars](https://img.shields.io/github/stars/0917Ray/Awesome-Test-Time-Adaptation?style=flat-square&label=Stars&labelColor=0C1B1C&color=004E51)](https://github.com/0917Ray/Awesome-Test-Time-Adaptation/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/0917Ray/Awesome-Test-Time-Adaptation?style=flat-square&label=Updated&labelColor=0C1B1C&color=324648)](https://github.com/0917Ray/Awesome-Test-Time-Adaptation/commits/main)
+[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-60787A?style=flat-square&labelColor=0C1B1C)](LICENSE)
 
-🌐 **Interactive Website (Multi-Select Filter, Search & One-Click BibTeX):** [https://0917ray.github.io/Awesome-Test-Time-Adaptation/](https://0917ray.github.io/Awesome-Test-Time-Adaptation/)
+<a href="https://0917ray.github.io/Awesome-Test-Time-Adaptation/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/nav-explorer-dark.svg"><img alt="Interactive Web Explorer ↗" src="assets/ui/nav-explorer-light.svg" width="195" height="20" align="absmiddle"></picture></a> · <a href="#citation"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/nav-cite-dark.svg"><img alt="Citation" src="assets/ui/nav-cite-light.svg" width="59" height="20" align="absmiddle"></picture></a> · <a href="#by-topic"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/nav-topic-dark.svg"><img alt="By Topic" src="assets/ui/nav-topic-light.svg" width="65" height="20" align="absmiddle"></picture></a> · <a href="#by-year"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/nav-year-dark.svg"><img alt="By Year" src="assets/ui/nav-year-light.svg" width="58" height="20" align="absmiddle"></picture></a> · <a href="#papers-by-year"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/nav-papers-dark.svg"><img alt="Papers" src="assets/ui/nav-papers-light.svg" width="53" height="20" align="absmiddle"></picture></a> · <a href="#contributing--updating"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/nav-contrib-dark.svg"><img alt="Contributing" src="assets/ui/nav-contrib-light.svg" width="93" height="20" align="absmiddle"></picture></a>
 
 </div>
 
 ---
 
-## 🔎 Browse Options
+## Citation
 
-> 💡 **Tip:** Visit the [**Interactive Web Explorer**](https://0917ray.github.io/Awesome-Test-Time-Adaptation/) to filter papers simultaneously across multiple **years**, **venues**, and **research topics**, switch between **English / 中文**, and copy verified **BibTeX** citations in one click.
+If this collection helps your research, please consider citing:
 
-### By Topic
-
-See [**TOPICS.md**](TOPICS.md) for the complete topic-grouped index.
-
-| Topic | Focus & Formulation | Methods |
-| :--- | :--- | :--- |
-| [**Entropy&nbsp;Minimization**](TOPICS.md#entropy-minimization) | Driven by prediction Shannon entropy, marginal view entropy, or confidence-selected entropy minimization | [Tent](#tent) · [EATA](#eata) · [MEMO](#memo) · [TPT](#tpt) · [SAR](#sar) |
-| [**Online&nbsp;Stream**](TOPICS.md#online-stream) | Updating model statistics or parameters online across incoming unlabeled test batches or streams | [Tent](#tent) · [EATA](#eata) · [SAR](#sar) · [TEA](#tea) |
-| [**Single-Sample**](TOPICS.md#single-sample) | Adapting from a single test example (instance-wise augmentation or batch-size-1 streams) | [MEMO](#memo) · [TPT](#tpt) · [SAR](#sar) |
-| [**Stability&nbsp;&&nbsp;Anti-Forgetting**](TOPICS.md#stability-anti-forgetting) | Addressing unreliable gradients, catastrophic forgetting, flat minima, or wild distribution shifts | [EATA](#eata) · [SAR](#sar) |
-| [**VLM&nbsp;&&nbsp;Prompt**](TOPICS.md#vlm-prompt) | Adapting pretrained Vision-Language Models (such as CLIP) via test-time prompt tuning or caches | [TPT](#tpt) |
-| [**Energy&nbsp;&&nbsp;Generative**](TOPICS.md#energy-generative) | Aligning test distributions through energy-based models (EBMs) or generative objectives | [TEA](#tea) |
-
-### By Year
-
-- **[`2024`](#year-2024)** · *1 paper* — [TEA](#tea) *(CVPR)*
-- **[`2023`](#year-2023)** · *1 paper* — [SAR](#sar) *(ICLR Oral)*
-- **[`2022`](#year-2022)** · *3 papers* — [EATA](#eata) *(ICML)* · [MEMO](#memo) *(NeurIPS)* · [TPT](#tpt) *(NeurIPS)*
-- **[`2021`](#year-2021)** · *1 paper* — [Tent](#tent) *(ICLR Spotlight)*
+```bibtex
+@misc{fang2026awesometta,
+  title        = {Awesome Test-Time Adaptation},
+  author       = {Changrui Fang},
+  year         = {2026},
+  howpublished = {\url{https://github.com/0917Ray/Awesome-Test-Time-Adaptation}}
+}
+```
 
 ---
 
-## 📚 Papers by Year
+## Browse & Taxonomy
+
+> **Interactive Multi-Axis Filter:** Visit the <a href="https://0917ray.github.io/Awesome-Test-Time-Adaptation/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/inline-explorer-dark.svg"><img alt="Awesome TTA Web Explorer" src="assets/ui/inline-explorer-light.svg" width="207" height="20" align="absmiddle"></picture></a> to filter simultaneously across **years**, **venues**, and **research topics**, switch between **EN / 中文**, and copy verified **BibTeX** in one click.
+
+### By Topic
+
+See <a href="TOPICS.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/inline-topics-md-dark.svg"><img alt="TOPICS.md" src="assets/ui/inline-topics-md-light.svg" width="86" height="20" align="absmiddle"></picture></a> for the complete topic-grouped index.
+
+| Topic | Focus & Formulation | Methods |
+| :--- | :--- | :--- |
+| <a href="TOPICS.md#entropy-minimization"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/topic-entropy-minimization-dark.svg"><img alt="Entropy Minimization" src="assets/ui/topic-entropy-minimization-light.svg" width="154" height="20" align="absmiddle"></picture></a> | Driven by prediction Shannon entropy, marginal view entropy, or confidence-selected entropy minimization | <a href="#tent"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-tent-dark.svg"><img alt="Tent" src="assets/ui/method-tent-light.svg" width="35" height="20" align="absmiddle"></picture></a> · <a href="#eata"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-eata-dark.svg"><img alt="EATA" src="assets/ui/method-eata-light.svg" width="42" height="20" align="absmiddle"></picture></a> · <a href="#memo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-memo-dark.svg"><img alt="MEMO" src="assets/ui/method-memo-light.svg" width="49" height="20" align="absmiddle"></picture></a> · <a href="#tpt"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-tpt-dark.svg"><img alt="TPT" src="assets/ui/method-tpt-light.svg" width="31" height="20" align="absmiddle"></picture></a> · <a href="#sar"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-sar-dark.svg"><img alt="SAR" src="assets/ui/method-sar-light.svg" width="32" height="20" align="absmiddle"></picture></a> |
+| <a href="TOPICS.md#online-stream"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/topic-online-stream-dark.svg"><img alt="Online Stream" src="assets/ui/topic-online-stream-light.svg" width="105" height="20" align="absmiddle"></picture></a> | Updating model statistics or parameters online across incoming unlabeled test batches or streams | <a href="#tent"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-tent-dark.svg"><img alt="Tent" src="assets/ui/method-tent-light.svg" width="35" height="20" align="absmiddle"></picture></a> · <a href="#eata"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-eata-dark.svg"><img alt="EATA" src="assets/ui/method-eata-light.svg" width="42" height="20" align="absmiddle"></picture></a> · <a href="#sar"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-sar-dark.svg"><img alt="SAR" src="assets/ui/method-sar-light.svg" width="32" height="20" align="absmiddle"></picture></a> · <a href="#tea"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-tea-dark.svg"><img alt="TEA" src="assets/ui/method-tea-light.svg" width="31" height="20" align="absmiddle"></picture></a> |
+| <a href="TOPICS.md#single-sample"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/topic-single-sample-dark.svg"><img alt="Single-Sample" src="assets/ui/topic-single-sample-light.svg" width="108" height="20" align="absmiddle"></picture></a> | Adapting from a single test example (instance-wise augmentation or batch-size-1 streams) | <a href="#memo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-memo-dark.svg"><img alt="MEMO" src="assets/ui/method-memo-light.svg" width="49" height="20" align="absmiddle"></picture></a> · <a href="#tpt"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-tpt-dark.svg"><img alt="TPT" src="assets/ui/method-tpt-light.svg" width="31" height="20" align="absmiddle"></picture></a> · <a href="#sar"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-sar-dark.svg"><img alt="SAR" src="assets/ui/method-sar-light.svg" width="32" height="20" align="absmiddle"></picture></a> |
+| <a href="TOPICS.md#stability-anti-forgetting"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/topic-stability-anti-forgetting-dark.svg"><img alt="Stability &amp; Anti-Forgetting" src="assets/ui/topic-stability-anti-forgetting-light.svg" width="191" height="20" align="absmiddle"></picture></a> | Addressing unreliable gradients, catastrophic forgetting, flat minima, or wild distribution shifts | <a href="#eata"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-eata-dark.svg"><img alt="EATA" src="assets/ui/method-eata-light.svg" width="42" height="20" align="absmiddle"></picture></a> · <a href="#sar"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-sar-dark.svg"><img alt="SAR" src="assets/ui/method-sar-light.svg" width="32" height="20" align="absmiddle"></picture></a> |
+| <a href="TOPICS.md#vlm-prompt"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/topic-vlm-prompt-dark.svg"><img alt="VLM &amp; Prompt" src="assets/ui/topic-vlm-prompt-light.svg" width="106" height="20" align="absmiddle"></picture></a> | Adapting pretrained Vision-Language Models (such as CLIP) via test-time prompt tuning or caches | <a href="#tpt"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-tpt-dark.svg"><img alt="TPT" src="assets/ui/method-tpt-light.svg" width="31" height="20" align="absmiddle"></picture></a> |
+| <a href="TOPICS.md#energy-generative"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/topic-energy-generative-dark.svg"><img alt="Energy &amp; Generative" src="assets/ui/topic-energy-generative-light.svg" width="150" height="20" align="absmiddle"></picture></a> | Aligning test distributions through energy-based models (EBMs) or generative objectives | <a href="#tea"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-tea-dark.svg"><img alt="TEA" src="assets/ui/method-tea-light.svg" width="31" height="20" align="absmiddle"></picture></a> |
+
+### By Year
+
+- <a href="#year-2024"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/year-2024-dark.svg"><img alt="2024" src="assets/ui/year-2024-light.svg" width="41" height="20" align="absmiddle"></picture></a> · *1 paper* — <a href="#tea"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-tea-dark.svg"><img alt="TEA" src="assets/ui/method-tea-light.svg" width="31" height="20" align="absmiddle"></picture></a> *(CVPR)*
+- <a href="#year-2023"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/year-2023-dark.svg"><img alt="2023" src="assets/ui/year-2023-light.svg" width="41" height="20" align="absmiddle"></picture></a> · *1 paper* — <a href="#sar"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-sar-dark.svg"><img alt="SAR" src="assets/ui/method-sar-light.svg" width="32" height="20" align="absmiddle"></picture></a> (ICLR <picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/honor-oral-np-145-dark.svg"><img alt="Oral" src="assets/ui/honor-oral-np-145-light.svg" width="32" height="20" align="absmiddle"></picture>)
+- <a href="#year-2022"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/year-2022-dark.svg"><img alt="2022" src="assets/ui/year-2022-light.svg" width="40" height="20" align="absmiddle"></picture></a> · *3 papers* — <a href="#eata"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-eata-dark.svg"><img alt="EATA" src="assets/ui/method-eata-light.svg" width="42" height="20" align="absmiddle"></picture></a> *(ICML)* · <a href="#memo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-memo-dark.svg"><img alt="MEMO" src="assets/ui/method-memo-light.svg" width="49" height="20" align="absmiddle"></picture></a> *(NeurIPS)* · <a href="#tpt"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-tpt-dark.svg"><img alt="TPT" src="assets/ui/method-tpt-light.svg" width="31" height="20" align="absmiddle"></picture></a> *(NeurIPS)*
+- <a href="#year-2021"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/year-2021-dark.svg"><img alt="2021" src="assets/ui/year-2021-light.svg" width="38" height="20" align="absmiddle"></picture></a> · *1 paper* — <a href="#tent"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/method-tent-dark.svg"><img alt="Tent" src="assets/ui/method-tent-light.svg" width="35" height="20" align="absmiddle"></picture></a> (ICLR <picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/honor-spotlight-np-145-dark.svg"><img alt="Spotlight" src="assets/ui/honor-spotlight-np-145-light.svg" width="66" height="20" align="absmiddle"></picture>)
+
+---
+
+## Papers by Year
 
 <a id="year-2024"></a>
 
 ### 2024
 
 <a id="tea"></a>
-- ⭐ **TEA** · *TEA: Test-time Energy Adaptation* · **CVPR 2024** · [\[Paper\]](https://openaccess.thecvf.com/content/CVPR2024/html/Yuan_TEA_Test-time_Energy_Adaptation_CVPR_2024_paper.html) [\[arXiv\]](https://arxiv.org/abs/2311.14402) [\[Code\]](https://github.com/yuanyige/tea)
+- **TEA** · *TEA: Test-time Energy Adaptation* · **CVPR 2024** · <a href="https://openaccess.thecvf.com/content/CVPR2024/html/Yuan_TEA_Test-time_Energy_Adaptation_CVPR_2024_paper.html"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-paper-dark.svg"><img alt="Paper" src="assets/ui/action-paper-light.svg" width="44" height="20" align="absmiddle"></picture></a> · <a href="https://arxiv.org/abs/2311.14402"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-arxiv-dark.svg"><img alt="arXiv" src="assets/ui/action-arxiv-light.svg" width="39" height="20" align="absmiddle"></picture></a> · <a href="https://github.com/yuanyige/tea"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-code-dark.svg"><img alt="Code" src="assets/ui/action-code-light.svg" width="40" height="20" align="absmiddle"></picture></a>
   <details>
   <summary>Details · <i>Energy-based model transformation &amp; test energy distribution alignment</i></summary>
 
@@ -66,7 +85,7 @@ See [**TOPICS.md**](TOPICS.md) for the complete topic-grouped index.
 ### 2023
 
 <a id="sar"></a>
-- ⭐ **SAR** · *Towards Stable Test-Time Adaptation in Dynamic Wild World* · **ICLR 2023 (Oral)** · [\[Paper\]](https://openreview.net/forum?id=g2YraF75Tj) [\[arXiv\]](https://arxiv.org/abs/2302.12400) [\[Code\]](https://github.com/mr-eggplant/SAR)
+- **SAR** · *Towards Stable Test-Time Adaptation in Dynamic Wild World* · **ICLR 2023** <picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/honor-oral-p-150-dark.svg"><img alt="(Oral)" src="assets/ui/honor-oral-p-150-light.svg" width="45" height="20" align="absmiddle"></picture> · <a href="https://openreview.net/forum?id=g2YraF75Tj"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-paper-dark.svg"><img alt="Paper" src="assets/ui/action-paper-light.svg" width="44" height="20" align="absmiddle"></picture></a> · <a href="https://arxiv.org/abs/2302.12400"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-arxiv-dark.svg"><img alt="arXiv" src="assets/ui/action-arxiv-light.svg" width="39" height="20" align="absmiddle"></picture></a> · <a href="https://github.com/mr-eggplant/SAR"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-code-dark.svg"><img alt="Code" src="assets/ui/action-code-light.svg" width="40" height="20" align="absmiddle"></picture></a>
   <details>
   <summary>Details · <i>Sharpness-aware &amp; reliable entropy minimization under wild shifts</i></summary>
 
@@ -83,7 +102,7 @@ See [**TOPICS.md**](TOPICS.md) for the complete topic-grouped index.
 ### 2022
 
 <a id="eata"></a>
-- ⭐ **EATA** · *Efficient Test-Time Model Adaptation without Forgetting* · **ICML 2022** · [\[Paper\]](https://proceedings.mlr.press/v162/niu22a.html) [\[arXiv\]](https://arxiv.org/abs/2204.02610) [\[Code\]](https://github.com/mr-eggplant/EATA)
+- **EATA** · *Efficient Test-Time Model Adaptation without Forgetting* · **ICML 2022** · <a href="https://proceedings.mlr.press/v162/niu22a.html"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-paper-dark.svg"><img alt="Paper" src="assets/ui/action-paper-light.svg" width="44" height="20" align="absmiddle"></picture></a> · <a href="https://arxiv.org/abs/2204.02610"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-arxiv-dark.svg"><img alt="arXiv" src="assets/ui/action-arxiv-light.svg" width="39" height="20" align="absmiddle"></picture></a> · <a href="https://github.com/mr-eggplant/EATA"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-code-dark.svg"><img alt="Code" src="assets/ui/action-code-light.svg" width="40" height="20" align="absmiddle"></picture></a>
   <details>
   <summary>Details · <i>Active reliable/non-redundant sample selection + Fisher anti-forgetting</i></summary>
 
@@ -96,7 +115,7 @@ See [**TOPICS.md**](TOPICS.md) for the complete topic-grouped index.
   </details>
 
 <a id="memo"></a>
-- ⭐ **MEMO** · *MEMO: Test Time Robustness via Adaptation and Augmentation* · **NeurIPS 2022** · [\[Paper\]](https://proceedings.neurips.cc/paper_files/paper/2022/hash/fc28053a08f59fccb48b11f2e31e81c7-Abstract-Conference.html) [\[arXiv\]](https://arxiv.org/abs/2110.09506) [\[Code\]](https://github.com/zhangmarvin/memo)
+- **MEMO** · *MEMO: Test Time Robustness via Adaptation and Augmentation* · **NeurIPS 2022** · <a href="https://proceedings.neurips.cc/paper_files/paper/2022/hash/fc28053a08f59fccb48b11f2e31e81c7-Abstract-Conference.html"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-paper-dark.svg"><img alt="Paper" src="assets/ui/action-paper-light.svg" width="44" height="20" align="absmiddle"></picture></a> · <a href="https://arxiv.org/abs/2110.09506"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-arxiv-dark.svg"><img alt="arXiv" src="assets/ui/action-arxiv-light.svg" width="39" height="20" align="absmiddle"></picture></a> · <a href="https://github.com/zhangmarvin/memo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-code-dark.svg"><img alt="Code" src="assets/ui/action-code-light.svg" width="40" height="20" align="absmiddle"></picture></a>
   <details>
   <summary>Details · <i>Single-sample marginal entropy minimization across augmented views</i></summary>
 
@@ -109,7 +128,7 @@ See [**TOPICS.md**](TOPICS.md) for the complete topic-grouped index.
   </details>
 
 <a id="tpt"></a>
-- ⭐ **TPT** · *Test-Time Prompt Tuning for Zero-Shot Generalization in Vision-Language Models* · **NeurIPS 2022** · [\[Paper\]](https://proceedings.neurips.cc/paper_files/paper/2022/hash/5bf2b802e24106064dc547ae9283bb0c-Abstract-Conference.html) [\[arXiv\]](https://arxiv.org/abs/2209.07511) [\[Code\]](https://github.com/azshue/TPT) [\[Project\]](https://azshue.github.io/TPT/)
+- **TPT** · *Test-Time Prompt Tuning for Zero-Shot Generalization in Vision-Language Models* · **NeurIPS 2022** · <a href="https://proceedings.neurips.cc/paper_files/paper/2022/hash/5bf2b802e24106064dc547ae9283bb0c-Abstract-Conference.html"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-paper-dark.svg"><img alt="Paper" src="assets/ui/action-paper-light.svg" width="44" height="20" align="absmiddle"></picture></a> · <a href="https://arxiv.org/abs/2209.07511"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-arxiv-dark.svg"><img alt="arXiv" src="assets/ui/action-arxiv-light.svg" width="39" height="20" align="absmiddle"></picture></a> · <a href="https://github.com/azshue/TPT"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-code-dark.svg"><img alt="Code" src="assets/ui/action-code-light.svg" width="40" height="20" align="absmiddle"></picture></a> · <a href="https://azshue.github.io/TPT/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-project-dark.svg"><img alt="Project" src="assets/ui/action-project-light.svg" width="53" height="20" align="absmiddle"></picture></a>
   <details>
   <summary>Details · <i>Single-sample prompt tuning for VLMs (CLIP) with confidence selection</i></summary>
 
@@ -126,7 +145,7 @@ See [**TOPICS.md**](TOPICS.md) for the complete topic-grouped index.
 ### 2021
 
 <a id="tent"></a>
-- ⭐ **Tent** · *Tent: Fully Test-Time Adaptation by Entropy Minimization* · **ICLR 2021 (Spotlight)** · [\[Paper\]](https://openreview.net/forum?id=uXl3bZLkr3c) [\[arXiv\]](https://arxiv.org/abs/2006.10726) [\[Code\]](https://github.com/DequanWang/tent)
+- **Tent** · *Tent: Fully Test-Time Adaptation by Entropy Minimization* · **ICLR 2021** <picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/honor-spotlight-p-150-dark.svg"><img alt="(Spotlight)" src="assets/ui/honor-spotlight-p-150-light.svg" width="80" height="20" align="absmiddle"></picture> · <a href="https://openreview.net/forum?id=uXl3bZLkr3c"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-paper-dark.svg"><img alt="Paper" src="assets/ui/action-paper-light.svg" width="44" height="20" align="absmiddle"></picture></a> · <a href="https://arxiv.org/abs/2006.10726"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-arxiv-dark.svg"><img alt="arXiv" src="assets/ui/action-arxiv-light.svg" width="39" height="20" align="absmiddle"></picture></a> · <a href="https://github.com/DequanWang/tent"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/action-code-dark.svg"><img alt="Code" src="assets/ui/action-code-light.svg" width="40" height="20" align="absmiddle"></picture></a>
   <details>
   <summary>Details · <i>Online batch entropy minimization on BN affine parameters</i></summary>
 
@@ -140,20 +159,7 @@ See [**TOPICS.md**](TOPICS.md) for the complete topic-grouped index.
 
 ---
 
-## 🤝 Contributing & Updating
+## Contributing & Updating
 
-All paper records live in a single structured file: [`data/papers.yml`](data/papers.yml).
-Run `python3 scripts/build.py` locally (or push directly to `main`) to automatically regenerate `README.md`, `TOPICS.md`, and the [interactive website](https://0917ray.github.io/Awesome-Test-Time-Adaptation/). See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
-
-## 📝 Citation
-
-If this collection helps your research, please consider citing:
-
-```bibtex
-@misc{fang2026awesometta,
-  title        = {Awesome Test-Time Adaptation},
-  author       = {Changrui Fang},
-  year         = {2026},
-  howpublished = {\url{https://github.com/0917Ray/Awesome-Test-Time-Adaptation}}
-}
-```
+All paper records live in a single structured file: <a href="data/papers.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/inline-papers-yml-dark.svg"><img alt="data/papers.yml" src="assets/ui/inline-papers-yml-light.svg" width="131" height="20" align="absmiddle"></picture></a>.
+Run `python3 scripts/build.py` locally (or push directly to `main`) to automatically regenerate `README.md`, `TOPICS.md`, SVG header assets, and the <a href="https://0917ray.github.io/Awesome-Test-Time-Adaptation/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/inline-website-dark.svg"><img alt="interactive website" src="assets/ui/inline-website-light.svg" width="136" height="20" align="absmiddle"></picture></a>. See <a href="CONTRIBUTING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ui/inline-contributing-md-dark.svg"><img alt="CONTRIBUTING.md" src="assets/ui/inline-contributing-md-light.svg" width="142" height="20" align="absmiddle"></picture></a> for details.

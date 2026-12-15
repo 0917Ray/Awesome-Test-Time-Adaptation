@@ -17,7 +17,9 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import math
 import re
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +29,8 @@ TAXONOMY_PATH = ROOT / "data" / "taxonomy.json"
 OUT_JS_PATH = ROOT / "papers-data.js"
 README_PATH = ROOT / "README.md"
 TOPICS_PATH = ROOT / "TOPICS.md"
+ASSETS_DIR = ROOT / "assets"
+ASSETS_UI_DIR = ASSETS_DIR / "ui"
 INDEX_HTML_PATH = ROOT / "index.html"
 STYLES_CSS_PATH = ROOT / "styles.css"
 APP_JS_PATH = ROOT / "app.js"
@@ -150,6 +154,39 @@ def venue_badge(p: dict[str, Any]) -> str:
     return f"[![{short}](https://img.shields.io/badge/Paper-{short}-005a9c)]({venue_url})"
 
 
+# Calibrated 15px SVG text advance widths (per 100px) in SF Pro Text / Segoe UI / Helvetica
+CHAR_ADVANCE_500: dict[str, float] = {
+    "0": 63.2, "1": 46.5, "2": 60.1, "3": 62.5, "4": 64.3, "5": 61.8, "6": 63.6, "7": 56.6, "8": 64.2, "9": 63.6,
+    "A": 67.7, "B": 65.3, "C": 70.8, "D": 71.8, "E": 58.9, "F": 56.5, "G": 73.5, "H": 74.0, "I": 26.9, "J": 54.3,
+    "K": 65.9, "L": 56.0, "M": 86.9, "N": 73.5, "O": 76.0, "P": 63.2, "Q": 76.0, "R": 65.1, "S": 63.4, "T": 62.7,
+    "U": 72.9, "V": 67.4, "W": 96.6, "X": 68.0, "Y": 65.7, "Z": 65.1, "a": 54.9, "b": 61.0, "c": 55.3, "d": 61.0,
+    "e": 56.6, "f": 36.1, "g": 60.5, "h": 58.8, "i": 24.5, "j": 24.5, "k": 54.7, "l": 25.1, "m": 87.5, "n": 58.2,
+    "o": 58.4, "p": 60.6, "q": 60.6, "r": 38.3, "s": 52.2, "t": 36.4, "u": 58.2, "v": 54.0, "w": 78.3, "x": 52.7,
+    "y": 54.5, "z": 53.2, " ": 25.7, "-": 46.0, "_": 58.2, ".": 29.8, "/": 30.0, ":": 29.8, "&": 70.6, "(": 38.1,
+    ")": 38.1, "[": 38.1, "]": 38.1, "↗": 75.9,
+}
+CHAR_ADVANCE_600: dict[str, float] = {
+    "0": 65.1, "1": 48.0, "2": 61.5, "3": 64.0, "4": 65.6, "5": 63.2, "6": 65.2, "7": 57.7, "8": 65.9, "9": 65.2,
+    "A": 69.7, "B": 66.6, "C": 71.8, "D": 72.5, "E": 59.8, "F": 57.3, "G": 74.1, "H": 75.4, "I": 28.5, "J": 56.5,
+    "K": 67.7, "L": 57.0, "M": 88.0, "N": 74.4, "O": 76.6, "P": 64.5, "Q": 76.6, "R": 66.5, "S": 64.7, "T": 63.5,
+    "U": 73.6, "V": 69.0, "W": 98.0, "X": 69.7, "Y": 67.5, "Z": 65.5, "a": 56.1, "b": 62.4, "c": 56.3, "d": 62.4,
+    "e": 57.5, "f": 37.7, "g": 61.8, "h": 60.2, "i": 25.8, "j": 25.7, "k": 56.7, "l": 26.6, "m": 89.6, "n": 59.7,
+    "o": 59.4, "p": 61.9, "q": 61.9, "r": 40.1, "s": 53.6, "t": 38.0, "u": 59.7, "v": 55.4, "w": 80.7, "x": 54.7,
+    "y": 56.4, "z": 54.2, " ": 25.0, "-": 46.5, "_": 59.7, ".": 31.5, "/": 31.3, ":": 31.5, "&": 71.8, "(": 39.8,
+    ")": 39.8, "[": 39.8, "]": 39.8, "↗": 77.1,
+}
+
+
+def measure_text_px(text: str, font_size: float, weight: int = 500) -> float:
+    table = CHAR_ADVANCE_600 if weight >= 600 else CHAR_ADVANCE_500
+    total_100 = sum(table.get(ch, 58.0) for ch in text)
+    return (total_100 / 100.0) * font_size
+
+
+def slugify(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
 def clean_topic_scope(desc: str) -> str:
     s = (desc or "").strip().rstrip(".")
     s = re.sub(r"^Methods\s+(?:capable\s+of\s+)?", "", s, flags=re.IGNORECASE)
@@ -158,7 +195,194 @@ def clean_topic_scope(desc: str) -> str:
     return s
 
 
-def generate_readme(papers: list[dict[str, Any]], topics_meta: list[dict[str, str]]) -> str:
+def build_inline_text_svg(
+    label: str,
+    *,
+    dark: bool,
+    role: str = "glaze",
+    weight: int = 500,
+    font_size: float = 15.0,
+    underline: bool = True,
+    mono: bool = False,
+) -> tuple[str, int, int]:
+    """Pure editorial inline text SVG (zero boxy borders), matching styles.css."""
+    if role == "focal":
+        fg = "#CC95A1" if dark else "#971B49"
+        rule = ""
+    else:
+        fg = "#35B8BC" if dark else "#02797C"
+        rule = "rgba(53,184,188,0.38)" if dark else "rgba(2,121,124,0.32)"
+
+    if mono:
+        font_family = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace"
+        text_w = len(label) * font_size * 0.61
+    else:
+        font_family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
+        text_w = measure_text_px(label, font_size, weight=weight)
+
+    height = 20
+    width = max(12, int(math.ceil(text_w + 2.5)))
+    baseline_y = 14.6
+    underline_el = (
+        f'<line x1="0" y1="17.5" x2="{text_w:.1f}" y2="17.5" stroke="{rule}" stroke-width="1"/>'
+        if (underline and rule)
+        else ""
+    )
+    text_esc = html.escape(label, quote=True)
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" role="img" aria-label="{text_esc}">'
+        f'<text x="0" y="{baseline_y}" fill="{fg}" font-family="{font_family}" '
+        f'font-size="{font_size}" font-weight="{weight}">{text_esc}</text>'
+        f"{underline_el}"
+        f"</svg>\n"
+    )
+    return svg, width, height
+
+
+class InlineSvgRegistry:
+    """Writes deduplicated light/dark inline typographic SVGs into assets/ui/."""
+
+    def __init__(self) -> None:
+        self.dims: dict[str, tuple[int, int]] = {}
+
+    def ensure_pair(
+        self,
+        key: str,
+        label: str,
+        *,
+        role: str = "glaze",
+        weight: int = 500,
+        font_size: float = 15.0,
+        underline: bool = True,
+        mono: bool = False,
+    ) -> tuple[str, int, int]:
+        if key not in self.dims:
+            svg_l, width, height = build_inline_text_svg(
+                label, dark=False, role=role, weight=weight, font_size=font_size, underline=underline, mono=mono
+            )
+            svg_d, _, _ = build_inline_text_svg(
+                label, dark=True, role=role, weight=weight, font_size=font_size, underline=underline, mono=mono
+            )
+            (ASSETS_UI_DIR / f"{key}-light.svg").write_text(svg_l, encoding="utf-8")
+            (ASSETS_UI_DIR / f"{key}-dark.svg").write_text(svg_d, encoding="utf-8")
+            self.dims[key] = (width, height)
+        w, h = self.dims[key]
+        return key, w, h
+
+    def link(
+        self,
+        key: str,
+        label: str,
+        href: str,
+        *,
+        weight: int = 500,
+        font_size: float = 15.0,
+        underline: bool = True,
+        mono: bool = False,
+    ) -> str:
+        k, w, h = self.ensure_pair(
+            key, label, role="glaze", weight=weight, font_size=font_size, underline=underline, mono=mono
+        )
+        alt = html.escape(label, quote=True)
+        href_esc = html.escape(href, quote=True)
+        return (
+            f'<a href="{href_esc}">'
+            f"<picture>"
+            f'<source media="(prefers-color-scheme: dark)" srcset="assets/ui/{k}-dark.svg">'
+            f'<img alt="{alt}" src="assets/ui/{k}-light.svg" width="{w}" height="{h}" align="absmiddle">'
+            f"</picture>"
+            f"</a>"
+        )
+
+    def honor_text(self, honor_short: str, *, font_size: float = 15.0, parens: bool = True) -> str:
+        if not honor_short:
+            return ""
+        label = f"({honor_short})" if parens else honor_short
+        p_tag = "p" if parens else "np"
+        key = f"honor-{slugify(honor_short)}-{p_tag}-{int(font_size * 10)}"
+        k, w, h = self.ensure_pair(
+            key, label, role="focal", weight=600, font_size=font_size, underline=False
+        )
+        alt = html.escape(label, quote=True)
+        return (
+            f" <picture>"
+            f'<source media="(prefers-color-scheme: dark)" srcset="assets/ui/{k}-dark.svg">'
+            f'<img alt="{alt}" src="assets/ui/{k}-light.svg" width="{w}" height="{h}" align="absmiddle">'
+            f"</picture>"
+        )
+
+
+def build_masthead_svg(papers: list[dict[str, Any]], topics_meta: list[dict[str, str]], dark: bool) -> str:
+    # Exact tokens from styles.css: Pure Editorial Print Sheet
+    if dark:
+        bg = "#0C1415"
+        hairline = "#1E3133"
+        glaze = "#35B8BC"
+        glaze_deep = "#68D3D6"
+        focal = "#CC95A1"
+        ink_strong = "#F0F7F7"
+        ink_body = "#BDD0D1"
+        ink_muted = "#829D9F"
+    else:
+        bg = "#FFFFFF"
+        hairline = "#E3EDED"
+        glaze = "#02797C"
+        glaze_deep = "#004E51"
+        focal = "#971B49"
+        ink_strong = "#0C1B1C"
+        ink_body = "#324648"
+        ink_muted = "#60787A"
+
+    years = sorted({int(p["year"]) for p in papers})
+    year_span = f"{years[0]}–{years[-1]}" if len(years) > 1 else (str(years[0]) if years else "")
+    count_str = f"{len(papers)} Landmark Papers"
+    meta_right = html.escape(f"{count_str}  ·  {year_span}  ·  Proceedings-Verified", quote=True)
+
+    active_topics = [
+        tm["en"]
+        for tm in topics_meta
+        if any(tm["id"] in (p.get("topics") or []) for p in papers)
+    ]
+    topics_line = html.escape("   ·   ".join(active_topics), quote=True)
+    font_stack = "Sora, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="920" height="212" viewBox="0 0 920 212" role="img" aria-label="Awesome Test-Time Adaptation">
+  <rect width="920" height="212" fill="{bg}"/>
+  <rect x="0" y="0" width="920" height="3" fill="{glaze}"/>
+  <line x1="0" y1="45" x2="920" y2="45" stroke="{hairline}" stroke-width="1"/>
+
+  <text x="28" y="28" font-family="{font_stack}" font-size="15" font-weight="700" letter-spacing="-0.4">
+    <tspan fill="{glaze}">R\\</tspan>
+    <tspan dx="6" fill="{ink_strong}" font-weight="600">Awesome TTA</tspan>
+  </text>
+
+  <text x="892" y="27.5" text-anchor="end" font-family="{font_stack}" font-size="12" font-weight="500" fill="{ink_muted}">
+    <tspan fill="{focal}" font-size="9.5" dy="-0.5">●</tspan>
+    <tspan dx="5" dy="0.5">{meta_right}</tspan>
+  </text>
+
+  <text x="28" y="100" font-family="{font_stack}" font-size="33" font-weight="700" letter-spacing="-0.9" fill="{ink_strong}">Awesome Test-Time Adaptation</text>
+  <text x="28" y="133" font-family="{font_stack}" font-size="14.2" font-weight="400" fill="{ink_body}">A curated, proceedings-verified collection of landmark Test-Time Adaptation (TTA) papers, takeaways, and one-click BibTeX.</text>
+
+  <line x1="0" y1="164" x2="920" y2="164" stroke="{hairline}" stroke-width="1"/>
+  <text x="28" y="191" font-family="{font_stack}" font-size="11" font-weight="700" letter-spacing="1.1" fill="{glaze_deep}">TAXONOMY</text>
+  <text x="114" y="191" font-family="{font_stack}" font-size="12.2" font-weight="500" fill="{ink_muted}">{topics_line}</text>
+
+  <rect x="0" y="209" width="920" height="3" fill="{glaze}"/>
+</svg>
+"""
+
+
+def prepare_svg_dirs(papers: list[dict[str, Any]], topics_meta: list[dict[str, str]]) -> None:
+    if ASSETS_DIR.exists():
+        shutil.rmtree(ASSETS_DIR)
+    ASSETS_UI_DIR.mkdir(parents=True, exist_ok=True)
+    (ASSETS_DIR / "masthead-light.svg").write_text(build_masthead_svg(papers, topics_meta, dark=False), encoding="utf-8")
+    (ASSETS_DIR / "masthead-dark.svg").write_text(build_masthead_svg(papers, topics_meta, dark=True), encoding="utf-8")
+
+
+def generate_readme(papers: list[dict[str, Any]], topics_meta: list[dict[str, str]], ui: InlineSvgRegistry) -> str:
     years = sorted({int(p["year"]) for p in papers}, reverse=True)
     by_year: dict[int, list[dict[str, Any]]] = {y: [] for y in years}
     for p in papers:
@@ -168,10 +392,13 @@ def generate_readme(papers: list[dict[str, Any]], topics_meta: list[dict[str, st
     for y in years:
         method_links = []
         for item in by_year[y]:
-            honor_tag = f" {item['honor_short']}" if item.get("honor_short") else ""
-            method_links.append(f"[{item['method']}](#{item['id']}) *({item['venue']}{honor_tag})*")
+            m_link = ui.link(f"method-{item['id']}", item["method"], f"#{item['id']}", weight=500, font_size=15.0)
+            honor_inline = ui.honor_text(str(item.get("honor_short") or ""), font_size=14.5, parens=False)
+            venue_part = f"({item['venue']}{honor_inline})" if honor_inline else f"*({item['venue']})*"
+            method_links.append(f"{m_link} {venue_part}")
         count_label = "1 paper" if len(by_year[y]) == 1 else f"{len(by_year[y])} papers"
-        year_lines.append(f"- **[`{y}`](#year-{y})** · *{count_label}* — " + " · ".join(method_links))
+        y_link = ui.link(f"year-{y}", str(y), f"#year-{y}", weight=600, font_size=15.0)
+        year_lines.append(f"- {y_link} · *{count_label}* — " + " · ".join(method_links))
     year_index_md = "\n".join(year_lines)
 
     topic_rows = []
@@ -179,33 +406,35 @@ def generate_readme(papers: list[dict[str, Any]], topics_meta: list[dict[str, st
         tid = tm["id"]
         matched = [p for p in papers if tid in (p.get("topics") or [])]
         if matched:
-            anchor = re.sub(r"[^a-z0-9]+", "-", tid.lower()).strip("-")
+            anchor = slugify(tid)
             scope = clean_topic_scope(tm.get("desc", ""))
-            methods_md = " · ".join(f"[{p['method']}](#{p['id']})" for p in matched)
-            topic_label = tm["en"].replace(" ", "&nbsp;")
-            topic_rows.append(
-                f"| [**{topic_label}**](TOPICS.md#{anchor}) | {scope} | {methods_md} |"
+            methods_md = " · ".join(
+                ui.link(f"method-{p['id']}", p["method"], f"#{p['id']}", weight=500, font_size=14.8)
+                for p in matched
             )
+            topic_link = ui.link(
+                f"topic-{anchor}", tm["en"], f"TOPICS.md#{anchor}", weight=600, font_size=15.0
+            )
+            topic_rows.append(f"| {topic_link} | {scope} | {methods_md} |")
     topic_table = "\n".join(topic_rows)
 
     year_sections = []
     for y in years:
         entries_md = []
         for p in by_year[y]:
-            star = "⭐ " if p.get("landmark") else ""
-            honor = f" ({p['honor_short']})" if p.get("honor_short") else ""
+            honor_inline = ui.honor_text(str(p.get("honor_short") or ""), font_size=15.0)
             topic_chips = " ".join(f"`{tp}`" for tp in (p.get("topics") or []))
 
             links = []
             if p.get("venue_url"):
-                links.append(f"[\\[Paper\\]]({p['venue_url']})")
+                links.append(ui.link("action-paper", "Paper", str(p["venue_url"]), weight=500, font_size=15.0))
             if p.get("arxiv_url"):
-                links.append(f"[\\[arXiv\\]]({p['arxiv_url']})")
+                links.append(ui.link("action-arxiv", "arXiv", str(p["arxiv_url"]), weight=500, font_size=15.0))
             if p.get("code_url"):
-                links.append(f"[\\[Code\\]]({p['code_url']})")
+                links.append(ui.link("action-code", "Code", str(p["code_url"]), weight=500, font_size=15.0))
             if p.get("project_url"):
-                links.append(f"[\\[Project\\]]({p['project_url']})")
-            links_str = f" · {' '.join(links)}" if links else ""
+                links.append(ui.link("action-project", "Project", str(p["project_url"]), weight=500, font_size=15.0))
+            links_str = f" · {' · '.join(links)}" if links else ""
 
             mechanism_plain = strip_html(str(p.get("mechanism_en") or "Core idea & metadata"))
             mechanism_html = html.escape(mechanism_plain, quote=False)
@@ -222,7 +451,7 @@ def generate_readme(papers: list[dict[str, Any]], topics_meta: list[dict[str, st
 
             entry = (
                 f'<a id="{p["id"]}"></a>\n'
-                f"- {star}**{p['method']}** · *{p['title']}* · **{p['venue']} {p['year']}{honor}**{links_str}\n"
+                f"- **{p['method']}** · *{p['title']}* · **{p['venue']} {p['year']}**{honor_inline}{links_str}\n"
                 f"  <details>\n"
                 f"  <summary>Details · <i>{mechanism_html}</i></summary>\n\n"
                 f"{quote_block}\n\n"
@@ -235,54 +464,43 @@ def generate_readme(papers: list[dict[str, Any]], topics_meta: list[dict[str, st
 
     papers_by_year_md = "\n\n".join(year_sections)
 
+    nav_bar = " · ".join([
+        ui.link("nav-explorer", "Interactive Web Explorer ↗", SITE_URL, weight=600, font_size=15.0),
+        ui.link("nav-cite", "Citation", "#citation", weight=600, font_size=15.0),
+        ui.link("nav-topic", "By Topic", "#by-topic", weight=600, font_size=15.0),
+        ui.link("nav-year", "By Year", "#by-year", weight=600, font_size=15.0),
+        ui.link("nav-papers", "Papers", "#papers-by-year", weight=600, font_size=15.0),
+        ui.link("nav-contrib", "Contributing", "#contributing--updating", weight=600, font_size=15.0),
+    ])
+    explorer_inline = ui.link("inline-explorer", "Awesome TTA Web Explorer", SITE_URL, weight=600, font_size=15.0)
+    topics_doc_inline = ui.link("inline-topics-md", "TOPICS.md", "TOPICS.md", weight=600, font_size=15.0)
+    papers_yml_inline = ui.link("inline-papers-yml", "data/papers.yml", "data/papers.yml", weight=500, font_size=14.0, mono=True)
+    site_inline = ui.link("inline-website", "interactive website", SITE_URL, weight=500, font_size=15.0)
+    contrib_doc_inline = ui.link("inline-contributing-md", "CONTRIBUTING.md", "CONTRIBUTING.md", weight=500, font_size=15.0)
+
     return f"""<div align="center">
 
-# 🧭 Awesome Test-Time Adaptation
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/masthead-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/masthead-light.svg">
+  <img alt="Awesome Test-Time Adaptation" src="assets/masthead-light.svg" width="100%">
+</picture>
 
-[![Awesome](https://awesome.re/badge-flat2.svg)](https://awesome.re)
-[![Website](https://img.shields.io/badge/Website-Interactive%20Explorer-02797C?logo=googlechrome&logoColor=white)]({SITE_URL})
-[![GitHub stars](https://img.shields.io/github/stars/0917Ray/Awesome-Test-Time-Adaptation?style=social)]({REPO_URL}/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/0917Ray/Awesome-Test-Time-Adaptation?logo=github)]({REPO_URL}/commits/main)
-[![License: CC0-1.0](https://img.shields.io/badge/License-CC0--1.0-blue.svg)](LICENSE)
+<br>
 
-**A curated, proceedings-verified collection of landmark Test-Time Adaptation (TTA) papers.**
+[![Interactive Explorer](https://img.shields.io/badge/Interactive_Explorer-Website_%E2%86%97-971B49?style=flat-square&labelColor=0C1B1C)]({SITE_URL})
+[![Awesome](https://img.shields.io/badge/Awesome-TTA-02797C?style=flat-square&labelColor=0C1B1C)](https://awesome.re)
+[![GitHub stars](https://img.shields.io/github/stars/0917Ray/Awesome-Test-Time-Adaptation?style=flat-square&label=Stars&labelColor=0C1B1C&color=004E51)]({REPO_URL}/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/0917Ray/Awesome-Test-Time-Adaptation?style=flat-square&label=Updated&labelColor=0C1B1C&color=324648)]({REPO_URL}/commits/main)
+[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-60787A?style=flat-square&labelColor=0C1B1C)](LICENSE)
 
-🌐 **Interactive Website (Multi-Select Filter, Search & One-Click BibTeX):** [{SITE_URL}]({SITE_URL})
+{nav_bar}
 
 </div>
 
 ---
 
-## 🔎 Browse Options
-
-> 💡 **Tip:** Visit the [**Interactive Web Explorer**]({SITE_URL}) to filter papers simultaneously across multiple **years**, **venues**, and **research topics**, switch between **English / 中文**, and copy verified **BibTeX** citations in one click.
-
-### By Topic
-
-See [**TOPICS.md**](TOPICS.md) for the complete topic-grouped index.
-
-| Topic | Focus & Formulation | Methods |
-| :--- | :--- | :--- |
-{topic_table}
-
-### By Year
-
-{year_index_md}
-
----
-
-## 📚 Papers by Year
-
-{papers_by_year_md}
-
----
-
-## 🤝 Contributing & Updating
-
-All paper records live in a single structured file: [`data/papers.yml`](data/papers.yml).
-Run `python3 scripts/build.py` locally (or push directly to `main`) to automatically regenerate `README.md`, `TOPICS.md`, and the [interactive website]({SITE_URL}). See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
-
-## 📝 Citation
+## Citation
 
 If this collection helps your research, please consider citing:
 
@@ -294,6 +512,37 @@ If this collection helps your research, please consider citing:
   howpublished = {{\\url{{{REPO_URL}}}}}
 }}
 ```
+
+---
+
+## Browse & Taxonomy
+
+> **Interactive Multi-Axis Filter:** Visit the {explorer_inline} to filter simultaneously across **years**, **venues**, and **research topics**, switch between **EN / 中文**, and copy verified **BibTeX** in one click.
+
+### By Topic
+
+See {topics_doc_inline} for the complete topic-grouped index.
+
+| Topic | Focus & Formulation | Methods |
+| :--- | :--- | :--- |
+{topic_table}
+
+### By Year
+
+{year_index_md}
+
+---
+
+## Papers by Year
+
+{papers_by_year_md}
+
+---
+
+## Contributing & Updating
+
+All paper records live in a single structured file: {papers_yml_inline}.
+Run `python3 scripts/build.py` locally (or push directly to `main`) to automatically regenerate `README.md`, `TOPICS.md`, SVG header assets, and the {site_inline}. See {contrib_doc_inline} for details.
 """
 
 
@@ -354,7 +603,9 @@ def main() -> None:
     )
     OUT_JS_PATH.write_text(js_output, encoding="utf-8")
 
-    README_PATH.write_text(generate_readme(papers, topics_list), encoding="utf-8")
+    prepare_svg_dirs(papers, topics_list)
+    ui = InlineSvgRegistry()
+    README_PATH.write_text(generate_readme(papers, topics_list, ui), encoding="utf-8")
     TOPICS_PATH.write_text(generate_topics_md(papers, topics_list), encoding="utf-8")
 
     hasher = hashlib.sha256()
