@@ -137,6 +137,13 @@
       "zh": "能量与生成式适应",
       "icon": "⚡",
       "desc": "Methods aligning test distributions through energy-based models (EBMs) or generative objectives."
+    },
+    {
+      "id": "Mixed-Domain TTA",
+      "en": "Mixed-Domain TTA",
+      "zh": "混合域适应",
+      "icon": "🌐",
+      "desc": "Methods adapting robustly to heterogeneous test streams drawn from multiple mixed domains without domain labels."
     }
   ],
   "venues": [

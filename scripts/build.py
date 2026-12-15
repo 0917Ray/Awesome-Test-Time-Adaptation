@@ -365,11 +365,34 @@ def build_masthead_svg(papers: list[dict[str, Any]], topics_meta: list[dict[str,
         for tm in topics_meta
         if any(tm["id"] in (p.get("topics") or []) for p in papers)
     ]
-    topics_line = html.escape("   ·   ".join(active_topics), quote=True)
-    font_stack = "Sora, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
+    sep = "  ·  "
+    max_topic_px = 766.0
+    topic_lines: list[str] = []
+    cur_items: list[str] = []
+    for tp in active_topics:
+        candidate = sep.join(cur_items + [tp])
+        if cur_items and measure_text_px(candidate, 12.2, weight=500) > max_topic_px:
+            topic_lines.append(sep.join(cur_items))
+            cur_items = [tp]
+        else:
+            cur_items.append(tp)
+    if cur_items:
+        topic_lines.append(sep.join(cur_items))
+    if not topic_lines:
+        topic_lines = [""]
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="920" height="212" viewBox="0 0 920 212" role="img" aria-label="Awesome Test-Time Adaptation">
-  <rect width="920" height="212" fill="{bg}"/>
+    extra_h = max(0, len(topic_lines) - 1) * 18
+    svg_h = 212 + extra_h
+    first_topic_y = 191 if len(topic_lines) == 1 else 188
+    topic_text_els = "\n  ".join(
+        f'<text x="114" y="{first_topic_y + idx * 18}" font-family="{{font_stack}}" font-size="12.2" font-weight="500" fill="{ink_muted}">{html.escape(line, quote=True)}</text>'
+        for idx, line in enumerate(topic_lines)
+    )
+    font_stack = "Sora, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
+    topic_text_els = topic_text_els.replace("{font_stack}", font_stack)
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="920" height="{svg_h}" viewBox="0 0 920 {svg_h}" role="img" aria-label="Awesome Test-Time Adaptation">
+  <rect width="920" height="{svg_h}" fill="{bg}"/>
   <rect x="0" y="0" width="920" height="3" fill="{glaze}"/>
   <line x1="0" y1="45" x2="920" y2="45" stroke="{hairline}" stroke-width="1"/>
 
@@ -387,10 +410,10 @@ def build_masthead_svg(papers: list[dict[str, Any]], topics_meta: list[dict[str,
   <text x="28" y="133" font-family="{font_stack}" font-size="14.2" font-weight="400" fill="{ink_body}">A curated, proceedings-verified collection of landmark Test-Time Adaptation (TTA) papers, takeaways, and one-click BibTeX.</text>
 
   <line x1="0" y1="164" x2="920" y2="164" stroke="{hairline}" stroke-width="1"/>
-  <text x="28" y="191" font-family="{font_stack}" font-size="11" font-weight="700" letter-spacing="1.1" fill="{glaze_deep}">TAXONOMY</text>
-  <text x="114" y="191" font-family="{font_stack}" font-size="12.2" font-weight="500" fill="{ink_muted}">{topics_line}</text>
+  <text x="28" y="{first_topic_y}" font-family="{font_stack}" font-size="11" font-weight="700" letter-spacing="1.1" fill="{glaze_deep}">TAXONOMY</text>
+  {topic_text_els}
 
-  <rect x="0" y="209" width="920" height="3" fill="{glaze}"/>
+  <rect x="0" y="{svg_h - 3}" width="920" height="3" fill="{glaze}"/>
 </svg>
 """
 

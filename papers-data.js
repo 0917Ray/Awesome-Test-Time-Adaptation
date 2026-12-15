@@ -141,6 +141,13 @@ window.TOPIC_TAXONOMY = [
     "zh": "能量与生成式适应",
     "icon": "⚡",
     "desc": "Methods aligning test distributions through energy-based models (EBMs) or generative objectives."
+  },
+  {
+    "id": "Mixed-Domain TTA",
+    "en": "Mixed-Domain TTA",
+    "zh": "混合域适应",
+    "icon": "🌐",
+    "desc": "Methods adapting robustly to heterogeneous test streams drawn from multiple mixed domains without domain labels."
   }
 ];
 
@@ -358,5 +365,40 @@ window.PAPERS_DATA = [
     "code_url": "https://github.com/yuanyige/tea",
     "project_url": "",
     "bibtex": "@inproceedings{yuan2024tea,\n  title     = {TEA: Test-time Energy Adaptation},\n  author    = {Yuan, Yige and Xu, Bingbing and Hou, Liang and Sun, Fei and Shen, Huawei and Cheng, Xueqi},\n  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},\n  month     = {June},\n  year      = {2024},\n  pages     = {23901--23911},\n  url       = {https://openaccess.thecvf.com/content/CVPR2024/html/Yuan_TEA_Test-time_Energy_Adaptation_CVPR_2024_paper.html}\n}"
+  },
+  {
+    "id": "ramen",
+    "method": "Ramen",
+    "title": "Ramen: Robust Test-Time Adaptation of Vision-Language Models with Active Sample Selection",
+    "year": 2026,
+    "venue": "CVPR",
+    "venue_detail": "(Findings, pp. 9632-9642)",
+    "honor_en": "",
+    "honor_zh": "",
+    "honor_short": "",
+    "landmark": true,
+    "topics": [
+      "Mixed-Domain TTA",
+      "VLM & Prompt",
+      "Entropy Minimization",
+      "Online Stream"
+    ],
+    "authors_en": "Wenxuan Bao*, Yanjun Zhao*, Xiyuan Yang, Jingrui He† (*equal contribution, †corresponding author)",
+    "authors_zh": "Wenxuan Bao*, Yanjun Zhao*, Xiyuan Yang, Jingrui He†（*共同一作，†通讯作者）",
+    "affiliations_en": "University of Illinois Urbana-Champaign",
+    "affiliations_zh": "伊利诺伊大学厄巴纳-香槟分校（UIUC）",
+    "mechanism_en": "Active sample selection & embedding-gradient cache for mixed-domain VLMs",
+    "mechanism_zh": "面向混合域视觉语言模型的主动样本筛选（域一致性 + 类别均衡）与嵌入-梯度缓存",
+    "takeaway_en": "Tackles realistic <strong>mixed-domain test-time adaptation</strong> for Vision-Language Models (CLIP), where streaming test inputs interleave heterogeneous domains and break the single-domain assumption of conventional TTA. For each incoming sample, <strong>Ramen</strong> actively retrieves a customized support set from class-split memory guided by <strong>domain consistency</strong> and <strong>prediction balance</strong>, then updates normalization parameters by directly aggregating cached sample-level entropy gradients without extra forward or backward passes.",
+    "takeaway_zh": "针对真实流式推理中测试数据往往混合来自多个异构域（<strong>Mixed-Domain</strong>）、导致传统单域假设下的 TTA 方法因跨异构域盲目更新而性能退化的问题，<strong>Ramen</strong> 提出了面向视觉语言模型（CLIP）的主动样本筛选测试时自适应框架。对于每个测试样本，Ramen 基于<strong>域一致性（Domain Consistency）</strong>与<strong>预测类别均衡（Prediction Balance）</strong>双准则从按类别划分的记忆库中检索定制支撑集，并借助预存特征与单样本熵梯度的<strong>嵌入-梯度缓存（Embedding-Gradient Cache）</strong>直接聚合梯度更新归一化层参数（推理后重置），无需任何额外前向或反向传播即可实现高效鲁棒的混合域适应。",
+    "arxiv_id": "2604.21728",
+    "arxiv_url": "https://arxiv.org/abs/2604.21728",
+    "venue_short_label": "CVF",
+    "venue_link_label": "CVF Open Access",
+    "venue_url": "https://openaccess.thecvf.com/content/CVPR2026F/html/Bao_Ramen_Robust_Test-Time_Adaptation_of_Vision-Language_Models_with_Active_Sample_CVPRF_2026_paper.html",
+    "pdf_url": "https://openaccess.thecvf.com/content/CVPR2026F/papers/Bao_Ramen_Robust_Test-Time_Adaptation_of_Vision-Language_Models_with_Active_Sample_CVPRF_2026_paper.pdf",
+    "code_url": "https://github.com/baowenxuan/Ramen",
+    "project_url": "",
+    "bibtex": "@inproceedings{bao2026ramen,\n  title     = {Ramen: Robust Test-Time Adaptation of Vision-Language Models with Active Sample Selection},\n  author    = {Bao, Wenxuan and Zhao, Yanjun and Yang, Xiyuan and He, Jingrui},\n  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Findings},\n  month     = {June},\n  year      = {2026},\n  pages     = {9632--9642},\n  url       = {https://openaccess.thecvf.com/content/CVPR2026F/html/Bao_Ramen_Robust_Test-Time_Adaptation_of_Vision-Language_Models_with_Active_Sample_CVPRF_2026_paper.html}\n}"
   }
 ];

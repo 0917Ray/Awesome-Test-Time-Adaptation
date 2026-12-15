@@ -8,6 +8,7 @@ Topic-oriented index generated automatically from [`data/papers.yml`](data/paper
 
 Methods driven by prediction Shannon entropy, marginal view entropy, or confidence-selected entropy minimization.
 
+- [**Ramen**](README.md#ramen) (*Ramen: Robust Test-Time Adaptation of Vision-Language Models with Active Sample Selection*, CVPR 2026) — Active sample selection & embedding-gradient cache for mixed-domain VLMs.
 - [**SAR**](README.md#sar) (*Towards Stable Test-Time Adaptation in Dynamic Wild World*, ICLR 2023, Oral) — Sharpness-aware & reliable entropy minimization under wild shifts.
 - [**EATA**](README.md#eata) (*Efficient Test-Time Model Adaptation without Forgetting*, ICML 2022) — Active reliable/non-redundant sample selection + Fisher anti-forgetting.
 - [**MEMO**](README.md#memo) (*MEMO: Test Time Robustness via Adaptation and Augmentation*, NeurIPS 2022) — Single-sample marginal entropy minimization across augmented views.
@@ -20,6 +21,7 @@ Methods driven by prediction Shannon entropy, marginal view entropy, or confiden
 
 Methods updating model statistics or parameters online across incoming unlabeled test batches or streams.
 
+- [**Ramen**](README.md#ramen) (*Ramen: Robust Test-Time Adaptation of Vision-Language Models with Active Sample Selection*, CVPR 2026) — Active sample selection & embedding-gradient cache for mixed-domain VLMs.
 - [**TEA**](README.md#tea) (*TEA: Test-time Energy Adaptation*, CVPR 2024) — Energy-based model transformation & test energy distribution alignment.
 - [**SAR**](README.md#sar) (*Towards Stable Test-Time Adaptation in Dynamic Wild World*, ICLR 2023, Oral) — Sharpness-aware & reliable entropy minimization under wild shifts.
 - [**EATA**](README.md#eata) (*Efficient Test-Time Model Adaptation without Forgetting*, ICML 2022) — Active reliable/non-redundant sample selection + Fisher anti-forgetting.
@@ -50,6 +52,7 @@ Methods addressing unreliable gradients, catastrophic forgetting, flat minima, o
 
 Methods adapting pretrained Vision-Language Models (such as CLIP) via test-time prompt tuning or caches.
 
+- [**Ramen**](README.md#ramen) (*Ramen: Robust Test-Time Adaptation of Vision-Language Models with Active Sample Selection*, CVPR 2026) — Active sample selection & embedding-gradient cache for mixed-domain VLMs.
 - [**TPT**](README.md#tpt) (*Test-Time Prompt Tuning for Zero-Shot Generalization in Vision-Language Models*, NeurIPS 2022) — Single-sample prompt tuning for VLMs (CLIP) with confidence selection.
 
 <a id="energy-generative"></a>
@@ -59,3 +62,11 @@ Methods adapting pretrained Vision-Language Models (such as CLIP) via test-time 
 Methods aligning test distributions through energy-based models (EBMs) or generative objectives.
 
 - [**TEA**](README.md#tea) (*TEA: Test-time Energy Adaptation*, CVPR 2024) — Energy-based model transformation & test energy distribution alignment.
+
+<a id="mixed-domain-tta"></a>
+
+## Mixed-Domain TTA
+
+Methods adapting robustly to heterogeneous test streams drawn from multiple mixed domains without domain labels.
+
+- [**Ramen**](README.md#ramen) (*Ramen: Robust Test-Time Adaptation of Vision-Language Models with Active Sample Selection*, CVPR 2026) — Active sample selection & embedding-gradient cache for mixed-domain VLMs.
