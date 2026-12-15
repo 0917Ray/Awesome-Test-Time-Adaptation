@@ -195,17 +195,33 @@ def clean_topic_scope(desc: str) -> str:
     return s
 
 
+def group_wrap_tokens(label: str) -> list[str]:
+    """Split multi-word labels into natural wrappable tokens (keeping '&' or '↗' attached)."""
+    raw = label.split(" ")
+    if len(raw) <= 1:
+        return [label]
+    tokens: list[str] = []
+    for part in raw:
+        if not part:
+            continue
+        if tokens and part in {"&", "↗"}:
+            tokens[-1] = f"{tokens[-1]} {part}"
+        else:
+            tokens.append(part)
+    return tokens
+
+
 def build_inline_text_svg(
     label: str,
     *,
     dark: bool,
     role: str = "glaze",
     weight: int = 500,
-    font_size: float = 15.0,
+    font_size: float = 16.0,
     underline: bool = True,
     mono: bool = False,
 ) -> tuple[str, int, int]:
-    """Pure editorial inline text SVG (zero boxy borders), matching styles.css."""
+    """Pure editorial inline text SVG (zero boxy borders), matching styles.css at native 16px."""
     if role == "focal":
         fg = "#CC95A1" if dark else "#971B49"
         rule = ""
@@ -220,11 +236,11 @@ def build_inline_text_svg(
         font_family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
         text_w = measure_text_px(label, font_size, weight=weight)
 
-    height = 20
-    width = max(12, int(math.ceil(text_w + 2.5)))
-    baseline_y = 14.6
+    height = 22
+    width = max(10, int(math.ceil(text_w + 1.0)))
+    baseline_y = 15.8
     underline_el = (
-        f'<line x1="0" y1="17.5" x2="{text_w:.1f}" y2="17.5" stroke="{rule}" stroke-width="1"/>'
+        f'<line x1="0" y1="19.0" x2="{text_w:.1f}" y2="19.0" stroke="{rule}" stroke-width="1"/>'
         if (underline and rule)
         else ""
     )
@@ -277,25 +293,30 @@ class InlineSvgRegistry:
         href: str,
         *,
         weight: int = 500,
-        font_size: float = 15.0,
+        font_size: float = 16.0,
         underline: bool = True,
         mono: bool = False,
+        wrappable: bool = False,
     ) -> str:
-        k, w, h = self.ensure_pair(
-            key, label, role="glaze", weight=weight, font_size=font_size, underline=underline, mono=mono
-        )
-        alt = html.escape(label, quote=True)
         href_esc = html.escape(href, quote=True)
-        return (
-            f'<a href="{href_esc}">'
-            f"<picture>"
-            f'<source media="(prefers-color-scheme: dark)" srcset="assets/ui/{k}-dark.svg">'
-            f'<img alt="{alt}" src="assets/ui/{k}-light.svg" width="{w}" height="{h}" align="absmiddle">'
-            f"</picture>"
-            f"</a>"
-        )
+        tokens = group_wrap_tokens(label) if wrappable else [label]
+        parts: list[str] = []
+        for idx, tok in enumerate(tokens):
+            tok_key = key if len(tokens) == 1 else f"{key}-{idx}"
+            k, w, h = self.ensure_pair(
+                tok_key, tok, role="glaze", weight=weight, font_size=font_size, underline=underline, mono=mono
+            )
+            alt = html.escape(tok, quote=True)
+            parts.append(
+                f"<picture>"
+                f'<source media="(prefers-color-scheme: dark)" srcset="assets/ui/{k}-dark.svg">'
+                f'<img alt="{alt}" src="assets/ui/{k}-light.svg" width="{w}" height="{h}" align="absmiddle">'
+                f"</picture>"
+            )
+        inner = " ".join(parts)
+        return f'<a href="{href_esc}">{inner}</a>'
 
-    def honor_text(self, honor_short: str, *, font_size: float = 15.0, parens: bool = True) -> str:
+    def honor_text(self, honor_short: str, *, font_size: float = 16.0, parens: bool = True) -> str:
         if not honor_short:
             return ""
         label = f"({honor_short})" if parens else honor_short
@@ -392,12 +413,12 @@ def generate_readme(papers: list[dict[str, Any]], topics_meta: list[dict[str, st
     for y in years:
         method_links = []
         for item in by_year[y]:
-            m_link = ui.link(f"method-{item['id']}", item["method"], f"#{item['id']}", weight=500, font_size=15.0)
-            honor_inline = ui.honor_text(str(item.get("honor_short") or ""), font_size=14.5, parens=False)
+            m_link = ui.link(f"method-{item['id']}", item["method"], f"#{item['id']}", weight=500, font_size=16.0)
+            honor_inline = ui.honor_text(str(item.get("honor_short") or ""), font_size=15.5, parens=False)
             venue_part = f"({item['venue']}{honor_inline})" if honor_inline else f"*({item['venue']})*"
             method_links.append(f"{m_link} {venue_part}")
         count_label = "1 paper" if len(by_year[y]) == 1 else f"{len(by_year[y])} papers"
-        y_link = ui.link(f"year-{y}", str(y), f"#year-{y}", weight=600, font_size=15.0)
+        y_link = ui.link(f"year-{y}", str(y), f"#year-{y}", weight=600, font_size=16.0)
         year_lines.append(f"- {y_link} · *{count_label}* — " + " · ".join(method_links))
     year_index_md = "\n".join(year_lines)
 
@@ -409,11 +430,11 @@ def generate_readme(papers: list[dict[str, Any]], topics_meta: list[dict[str, st
             anchor = slugify(tid)
             scope = clean_topic_scope(tm.get("desc", ""))
             methods_md = " · ".join(
-                ui.link(f"method-{p['id']}", p["method"], f"#{p['id']}", weight=500, font_size=14.8)
+                ui.link(f"method-{p['id']}", p["method"], f"#{p['id']}", weight=500, font_size=16.0)
                 for p in matched
             )
             topic_link = ui.link(
-                f"topic-{anchor}", tm["en"], f"TOPICS.md#{anchor}", weight=600, font_size=15.0
+                f"topic-{anchor}", tm["en"], f"TOPICS.md#{anchor}", weight=600, font_size=16.0, wrappable=True
             )
             topic_rows.append(f"| {topic_link} | {scope} | {methods_md} |")
     topic_table = "\n".join(topic_rows)
@@ -422,18 +443,18 @@ def generate_readme(papers: list[dict[str, Any]], topics_meta: list[dict[str, st
     for y in years:
         entries_md = []
         for p in by_year[y]:
-            honor_inline = ui.honor_text(str(p.get("honor_short") or ""), font_size=15.0)
+            honor_inline = ui.honor_text(str(p.get("honor_short") or ""), font_size=16.0)
             topic_chips = " ".join(f"`{tp}`" for tp in (p.get("topics") or []))
 
             links = []
             if p.get("venue_url"):
-                links.append(ui.link("action-paper", "Paper", str(p["venue_url"]), weight=500, font_size=15.0))
+                links.append(ui.link("action-paper", "Paper", str(p["venue_url"]), weight=500, font_size=16.0))
             if p.get("arxiv_url"):
-                links.append(ui.link("action-arxiv", "arXiv", str(p["arxiv_url"]), weight=500, font_size=15.0))
+                links.append(ui.link("action-arxiv", "arXiv", str(p["arxiv_url"]), weight=500, font_size=16.0))
             if p.get("code_url"):
-                links.append(ui.link("action-code", "Code", str(p["code_url"]), weight=500, font_size=15.0))
+                links.append(ui.link("action-code", "Code", str(p["code_url"]), weight=500, font_size=16.0))
             if p.get("project_url"):
-                links.append(ui.link("action-project", "Project", str(p["project_url"]), weight=500, font_size=15.0))
+                links.append(ui.link("action-project", "Project", str(p["project_url"]), weight=500, font_size=16.0))
             links_str = f" · {' · '.join(links)}" if links else ""
 
             mechanism_plain = strip_html(str(p.get("mechanism_en") or "Core idea & metadata"))
@@ -465,18 +486,18 @@ def generate_readme(papers: list[dict[str, Any]], topics_meta: list[dict[str, st
     papers_by_year_md = "\n\n".join(year_sections)
 
     nav_bar = " · ".join([
-        ui.link("nav-explorer", "Interactive Web Explorer ↗", SITE_URL, weight=600, font_size=15.0),
-        ui.link("nav-cite", "Citation", "#citation", weight=600, font_size=15.0),
-        ui.link("nav-topic", "By Topic", "#by-topic", weight=600, font_size=15.0),
-        ui.link("nav-year", "By Year", "#by-year", weight=600, font_size=15.0),
-        ui.link("nav-papers", "Papers", "#papers-by-year", weight=600, font_size=15.0),
-        ui.link("nav-contrib", "Contributing", "#contributing--updating", weight=600, font_size=15.0),
+        ui.link("nav-explorer", "Interactive Web Explorer ↗", SITE_URL, weight=600, font_size=16.0),
+        ui.link("nav-cite", "Citation", "#citation", weight=600, font_size=16.0),
+        ui.link("nav-topic", "By Topic", "#by-topic", weight=600, font_size=16.0),
+        ui.link("nav-year", "By Year", "#by-year", weight=600, font_size=16.0),
+        ui.link("nav-papers", "Papers", "#papers-by-year", weight=600, font_size=16.0),
+        ui.link("nav-contrib", "Contributing", "#contributing--updating", weight=600, font_size=16.0),
     ])
-    explorer_inline = ui.link("inline-explorer", "Awesome TTA Web Explorer", SITE_URL, weight=600, font_size=15.0)
-    topics_doc_inline = ui.link("inline-topics-md", "TOPICS.md", "TOPICS.md", weight=600, font_size=15.0)
-    papers_yml_inline = ui.link("inline-papers-yml", "data/papers.yml", "data/papers.yml", weight=500, font_size=14.0, mono=True)
-    site_inline = ui.link("inline-website", "interactive website", SITE_URL, weight=500, font_size=15.0)
-    contrib_doc_inline = ui.link("inline-contributing-md", "CONTRIBUTING.md", "CONTRIBUTING.md", weight=500, font_size=15.0)
+    explorer_inline = ui.link("inline-explorer", "Awesome TTA Web Explorer", SITE_URL, weight=600, font_size=16.0)
+    topics_doc_inline = ui.link("inline-topics-md", "TOPICS.md", "TOPICS.md", weight=600, font_size=16.0)
+    papers_yml_inline = ui.link("inline-papers-yml", "data/papers.yml", "data/papers.yml", weight=500, font_size=14.5, mono=True)
+    site_inline = ui.link("inline-website", "interactive website", SITE_URL, weight=500, font_size=16.0)
+    contrib_doc_inline = ui.link("inline-contributing-md", "CONTRIBUTING.md", "CONTRIBUTING.md", weight=500, font_size=16.0)
 
     return f"""<div align="center">
 
