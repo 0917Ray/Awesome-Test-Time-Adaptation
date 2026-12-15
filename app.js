@@ -58,6 +58,10 @@
     years: new Set(),
     venues: new Set(),
     topics: new Set(),
+    openAuthors: new Set(),
+    openAffils: new Set(),
+    manualCollapsedAuthors: new Set(),
+    manualCollapsedAffils: new Set(),
     openSummaries: new Set(),
     sortBy: "chronological",
     query: ""
@@ -104,6 +108,346 @@
 
   let activeTocHeadings = [];
   let activeTocLinks = [];
+  let metaCascadeTemplates = Object.create(null);
+  let lastMeasuredProseWidth = 0;
+
+  const AUTHOR_MARKER_CHARS = ["*", "†", "‡", "§", "#", "✉"];
+
+  function extractAuthorMarkers(str) {
+    const found = [];
+    for (let i = 0; i < AUTHOR_MARKER_CHARS.length; i += 1) {
+      const ch = AUTHOR_MARKER_CHARS[i];
+      if (str.indexOf(ch) !== -1) found.push(ch);
+    }
+    return found;
+  }
+
+  function parseAuthorStructure(rawAuthors) {
+    const full = String(rawAuthors || "").trim();
+    if (!full) {
+      return { full: "", authors: [], firstIndices: [], corrIndices: [], hasLegend: false };
+    }
+
+    let namesPart = full;
+    let legendText = "";
+    const trailingMatch = full.match(/\s*(?:\(([^()]+)\)|（([^（）]+)）)\s*$/);
+    if (trailingMatch) {
+      const candidate = (trailingMatch[1] || trailingMatch[2] || "").trim();
+      const isLegend =
+        extractAuthorMarkers(candidate).length > 0 ||
+        /(?:equal|corresponding|advising|contribution|co-first|共同|通讯|一作|同等|指导)/i.test(candidate);
+      if (isLegend) {
+        legendText = candidate;
+        namesPart = full.slice(0, trailingMatch.index).trim();
+      }
+    }
+
+    const authors = namesPart
+      .split(/\s*(?:,|，|、)\s*/)
+      .map(function (s) {
+        return s.replace(/^and\s+/i, "").trim();
+      })
+      .filter(Boolean);
+
+    if (authors.length <= 1) {
+      return {
+        full: full,
+        authors: authors,
+        firstIndices: authors.length ? [0] : [],
+        corrIndices: [],
+        hasLegend: Boolean(legendText)
+      };
+    }
+
+    const coFirstSymbols = new Set();
+    const corrSymbols = new Set();
+
+    if (legendText) {
+      legendText.split(/[,，;；]/).forEach(function (clause) {
+        const markers = extractAuthorMarkers(clause);
+        if (!markers.length) return;
+        if (/(?:equal\s+contribution|co-first|equal\s+first|共同一作|同等贡献|共同第一)/i.test(clause)) {
+          markers.forEach(function (m) {
+            coFirstSymbols.add(m);
+          });
+        }
+        if (/(?:corresponding|advising|advisor|通讯|共同指导|指导)/i.test(clause)) {
+          markers.forEach(function (m) {
+            corrSymbols.add(m);
+          });
+        }
+      });
+    }
+
+    const firstAuthorMarkers = extractAuthorMarkers(authors[0]);
+    ["*", "#"].forEach(function (sym) {
+      if (firstAuthorMarkers.includes(sym) && !corrSymbols.has(sym)) {
+        coFirstSymbols.add(sym);
+      }
+    });
+    ["†", "‡", "✉"].forEach(function (sym) {
+      if (!coFirstSymbols.has(sym)) {
+        corrSymbols.add(sym);
+      }
+    });
+    if (
+      !firstAuthorMarkers.includes("*") &&
+      !coFirstSymbols.has("*") &&
+      authors.slice(1).some(function (a) {
+        return a.indexOf("*") !== -1;
+      })
+    ) {
+      corrSymbols.add("*");
+    }
+
+    const firstIndices = [];
+    const corrIndices = [];
+    authors.forEach(function (name, idx) {
+      const markers = extractAuthorMarkers(name);
+      const isFirst =
+        idx === 0 ||
+        markers.some(function (m) {
+          return coFirstSymbols.has(m);
+        });
+      const isCorr = markers.some(function (m) {
+        return corrSymbols.has(m);
+      });
+      if (isFirst) firstIndices.push(idx);
+      if (isCorr) corrIndices.push(idx);
+    });
+
+    return {
+      full: full,
+      authors: authors,
+      firstIndices: firstIndices,
+      corrIndices: corrIndices,
+      hasLegend: Boolean(legendText)
+    };
+  }
+
+  function buildAuthorCollapsedHtml(paperId, parsed, keptIndices, isZh) {
+    const keptSet = new Set(keptIndices);
+    const total = parsed.authors.length;
+    const titleText = isZh
+      ? "展开全部 " + total + " 位作者"
+      : "Show all " + total + " authors";
+    const ellipsisBtn =
+      '<button type="button" class="meta-ellipsis-btn" data-toggle-authors="' +
+      escapeHtml(paperId) +
+      '" data-toggle-action="expand" aria-expanded="false" title="' +
+      escapeHtml(titleText) +
+      '" aria-label="' +
+      escapeHtml(titleText) +
+      '">...</button>';
+
+    const segments = [];
+    let inOmittedSpan = false;
+    for (let i = 0; i < total; i += 1) {
+      if (keptSet.has(i)) {
+        inOmittedSpan = false;
+        segments.push(escapeHtml(parsed.authors[i]));
+      } else if (!inOmittedSpan) {
+        inOmittedSpan = true;
+        segments.push(ellipsisBtn);
+      }
+    }
+    if (keptSet.size === total && parsed.hasLegend) {
+      segments.push(ellipsisBtn);
+    }
+
+    return {
+      html: segments.join(", "),
+      plainText: parsed.authors
+        .filter(function (_, idx) {
+          return keptSet.has(idx);
+        })
+        .join(" ")
+        .toLowerCase()
+    };
+  }
+
+  function buildAuthorRenderInfo(p, authorsStr, isZh, dict) {
+    const fullEscaped = escapeHtml(authorsStr);
+    const collapseBtn =
+      '<button type="button" class="meta-collapse-btn" data-toggle-authors="' +
+      escapeHtml(p.id) +
+      '" data-toggle-action="collapse" aria-expanded="true">' +
+      escapeHtml(dict.collapseMeta || (isZh ? "收起" : "Less")) +
+      "</button>";
+
+    if (state.openAuthors.has(p.id)) {
+      return { autoFitKey: "", isExpanded: true, html: fullEscaped + collapseBtn };
+    }
+
+    const parsed = parseAuthorStructure(authorsStr);
+    const total = parsed.authors.length;
+    const tiers = [
+      {
+        html: fullEscaped,
+        plainLower: String(authorsStr || "").toLowerCase()
+      }
+    ];
+
+    if (total > 1) {
+      const tier1Indices = Array.from(new Set(parsed.firstIndices.concat(parsed.corrIndices))).sort(function (a, b) {
+        return a - b;
+      });
+      const tier2Indices = Array.from(new Set(parsed.firstIndices)).sort(function (a, b) {
+        return a - b;
+      });
+
+      const hasOmittedInTier1 = tier1Indices.length < total || parsed.hasLegend;
+      const hasOmittedInTier2 = tier2Indices.length < total || parsed.hasLegend;
+
+      let tier1Html = fullEscaped;
+      if (hasOmittedInTier1) {
+        const tier1 = buildAuthorCollapsedHtml(p.id, parsed, tier1Indices, isZh);
+        tier1Html = tier1.html;
+        tiers.push({ html: tier1.html, plainLower: tier1.plainText });
+      }
+      if (hasOmittedInTier2) {
+        const tier2 = buildAuthorCollapsedHtml(p.id, parsed, tier2Indices, isZh);
+        if (tier2.html !== tier1Html) {
+          tiers.push({ html: tier2.html, plainLower: tier2.plainText });
+        }
+      }
+    }
+
+    const key = "authors:" + p.id;
+    metaCascadeTemplates[key] = {
+      kind: "authors",
+      pid: p.id,
+      tiers: tiers,
+      expandedHtml: fullEscaped + collapseBtn
+    };
+    return { autoFitKey: key, isExpanded: false, html: fullEscaped };
+  }
+
+  function buildAffilRenderInfo(p, affilsStr, isZh, dict) {
+    const full = String(affilsStr || "").trim();
+    const fullEscaped = escapeHtml(affilsStr);
+    const collapseBtn =
+      '<button type="button" class="meta-collapse-btn" data-toggle-affils="' +
+      escapeHtml(p.id) +
+      '" data-toggle-action="collapse" aria-expanded="true">' +
+      escapeHtml(dict.collapseMeta || (isZh ? "收起" : "Less")) +
+      "</button>";
+
+    if (state.openAffils.has(p.id)) {
+      return { autoFitKey: "", isExpanded: true, html: fullEscaped + collapseBtn };
+    }
+
+    const items = full
+      ? full
+          .split(/\s*(?:·|;|；)\s*/)
+          .map(function (s) {
+            return s.trim();
+          })
+          .filter(Boolean)
+      : [];
+    const total = items.length;
+    const tiers = [
+      {
+        html: fullEscaped,
+        plainLower: full.toLowerCase()
+      }
+    ];
+
+    if (total > 1) {
+      const titleText = isZh
+        ? "展开全部 " + total + " 个机构"
+        : "Show all " + total + " affiliations";
+      const ellipsisBtn =
+        '<button type="button" class="meta-ellipsis-btn" data-toggle-affils="' +
+        escapeHtml(p.id) +
+        '" data-toggle-action="expand" aria-expanded="false" title="' +
+        escapeHtml(titleText) +
+        '" aria-label="' +
+        escapeHtml(titleText) +
+        '">...</button>';
+
+      if (total > 2) {
+        const firstTwo = items.slice(0, 2);
+        tiers.push({
+          html: firstTwo.map(escapeHtml).join(" · ") + " · " + ellipsisBtn,
+          plainLower: firstTwo.join(" · ").toLowerCase()
+        });
+      }
+
+      tiers.push({
+        html: escapeHtml(items[0]) + " · " + ellipsisBtn,
+        plainLower: items[0].toLowerCase()
+      });
+    }
+
+    const key = "affils:" + p.id;
+    metaCascadeTemplates[key] = {
+      kind: "affils",
+      pid: p.id,
+      tiers: tiers,
+      expandedHtml: fullEscaped + collapseBtn
+    };
+    return { autoFitKey: key, isExpanded: false, html: fullEscaped };
+  }
+
+  function fitCollapsibleMetaLines(force) {
+    if (!proseEl) return;
+    const currentWidth = proseEl.clientWidth;
+    if (!currentWidth) return;
+    if (!force && currentWidth === lastMeasuredProseWidth) return;
+    lastMeasuredProseWidth = currentWidth;
+
+    const q = state.query.trim().toLowerCase();
+    const qTokens = q ? q.split(/\s+/).filter(Boolean) : [];
+
+    proseEl.querySelectorAll("dd[data-autofit-meta]").forEach(function (ddEl) {
+      const key = ddEl.getAttribute("data-autofit-meta");
+      const tpl = metaCascadeTemplates[key];
+      if (!tpl || !tpl.tiers || !tpl.tiers.length) return;
+
+      ddEl.innerHTML = tpl.tiers[0].html;
+      ddEl.classList.remove("is-expanded");
+
+      const computed = window.getComputedStyle(ddEl);
+      const lineH = parseFloat(computed.lineHeight) || (parseFloat(computed.fontSize) || 14) * 1.58;
+      const maxSingleLineH = lineH * 1.45;
+
+      if (ddEl.offsetHeight <= maxSingleLineH || tpl.tiers.length === 1) {
+        ddEl.setAttribute("data-active-tier", "0");
+        return;
+      }
+
+      let chosenTier = tpl.tiers[tpl.tiers.length - 1];
+      let chosenIdx = tpl.tiers.length - 1;
+      for (let i = 1; i < tpl.tiers.length; i += 1) {
+        ddEl.innerHTML = tpl.tiers[i].html;
+        if (ddEl.offsetHeight <= maxSingleLineH || i === tpl.tiers.length - 1) {
+          chosenTier = tpl.tiers[i];
+          chosenIdx = i;
+          break;
+        }
+      }
+
+      const isManualCollapsed =
+        tpl.kind === "authors"
+          ? state.manualCollapsedAuthors.has(tpl.pid)
+          : state.manualCollapsedAffils.has(tpl.pid);
+      if (qTokens.length > 0 && !isManualCollapsed) {
+        const fullLower = tpl.tiers[0].plainLower;
+        const matchesHidden = qTokens.some(function (tk) {
+          return fullLower.includes(tk) && !chosenTier.plainLower.includes(tk);
+        });
+        if (matchesHidden) {
+          ddEl.innerHTML = tpl.expandedHtml;
+          ddEl.classList.add("is-expanded");
+          ddEl.setAttribute("data-active-tier", "search-expanded");
+          return;
+        }
+      }
+
+      ddEl.setAttribute("data-active-tier", String(chosenIdx));
+    });
+  }
 
   function t() {
     return (window.SITE_I18N && window.SITE_I18N[state.lang]) || window.SITE_I18N.en;
@@ -449,10 +793,20 @@
     const chevronIconSvg =
       '<svg class="paper-summary-chevron" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.25 2.5L8 6L4.25 9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+    metaCascadeTemplates = Object.create(null);
+
     const entriesHtml = filtered
       .map(function (p) {
         const authors = isZh ? p.authors_zh || p.authors_en : p.authors_en || p.authors_zh;
         const affils = isZh ? p.affiliations_zh || p.affiliations_en : p.affiliations_en || p.affiliations_zh;
+        const authorInfo = buildAuthorRenderInfo(p, authors, isZh, dict);
+        const affilInfo = buildAffilRenderInfo(p, affils, isZh, dict);
+        const authorsDdAttr = authorInfo.autoFitKey
+          ? ' class="paper-authors" data-autofit-meta="' + escapeHtml(authorInfo.autoFitKey) + '"'
+          : ' class="paper-authors is-expanded"';
+        const affilsDdAttr = affilInfo.autoFitKey
+          ? ' class="paper-affil" data-autofit-meta="' + escapeHtml(affilInfo.autoFitKey) + '"'
+          : ' class="paper-affil is-expanded"';
         const honorFull = isZh ? p.honor_zh || p.honor_en : p.honor_en || p.honor_zh;
         const mech = isZh ? p.mechanism_zh || p.mechanism_en : p.mechanism_en || p.mechanism_zh;
         const takeawayHtml = isZh ? p.takeaway_zh || p.takeaway_en : p.takeaway_en || p.takeaway_zh;
@@ -522,14 +876,18 @@
           "<dt>" +
           escapeHtml(dict.metaAuthors) +
           "</dt>" +
-          "<dd>" +
-          escapeHtml(authors) +
+          "<dd" +
+          authorsDdAttr +
+          ">" +
+          authorInfo.html +
           "</dd>" +
           "<dt>" +
           escapeHtml(dict.metaAffiliations) +
           "</dt>" +
-          '<dd class="paper-affil">' +
-          escapeHtml(affils) +
+          "<dd" +
+          affilsDdAttr +
+          ">" +
+          affilInfo.html +
           "</dd>" +
           "<dt>" +
           escapeHtml(dict.metaTopics) +
@@ -697,6 +1055,7 @@
       });
     });
 
+    fitCollapsibleMetaLines(true);
     rebuildToc();
   }
 
@@ -844,6 +1203,8 @@
 
   searchInput.addEventListener("input", function (e) {
     state.query = e.target.value;
+    state.manualCollapsedAuthors.clear();
+    state.manualCollapsedAffils.clear();
     renderContent();
   });
 
@@ -852,9 +1213,92 @@
     state.venues.clear();
     state.topics.clear();
     state.query = "";
+    state.manualCollapsedAuthors.clear();
+    state.manualCollapsedAffils.clear();
     searchInput.value = "";
     renderFilterAxes();
     renderContent();
+  });
+
+  proseEl.addEventListener("click", function (e) {
+    const authorBtn = e.target.closest("[data-toggle-authors]");
+    if (authorBtn) {
+      const pid = authorBtn.getAttribute("data-toggle-authors");
+      const action = authorBtn.getAttribute("data-toggle-action");
+      if (pid) {
+        if (action === "collapse") {
+          state.openAuthors.delete(pid);
+          if (state.query.trim()) state.manualCollapsedAuthors.add(pid);
+        } else {
+          state.openAuthors.add(pid);
+          state.manualCollapsedAuthors.delete(pid);
+        }
+        renderContent();
+      }
+      return;
+    }
+
+    const affilBtn = e.target.closest("[data-toggle-affils]");
+    if (affilBtn) {
+      const pid = affilBtn.getAttribute("data-toggle-affils");
+      const action = affilBtn.getAttribute("data-toggle-action");
+      if (pid) {
+        if (action === "collapse") {
+          state.openAffils.delete(pid);
+          if (state.query.trim()) state.manualCollapsedAffils.add(pid);
+        } else {
+          state.openAffils.add(pid);
+          state.manualCollapsedAffils.delete(pid);
+        }
+        renderContent();
+      }
+    }
+  });
+
+  let resizeMetaRaf = 0;
+  function scheduleFitMetaLines(force) {
+    if (resizeMetaRaf) cancelAnimationFrame(resizeMetaRaf);
+    resizeMetaRaf = requestAnimationFrame(function () {
+      resizeMetaRaf = 0;
+      fitCollapsibleMetaLines(Boolean(force));
+    });
+  }
+
+  window.addEventListener(
+    "resize",
+    function () {
+      scheduleFitMetaLines(false);
+    },
+    { passive: true }
+  );
+
+  if (typeof ResizeObserver === "function" && proseEl) {
+    const ro = new ResizeObserver(function () {
+      scheduleFitMetaLines(false);
+    });
+    ro.observe(proseEl);
+  }
+
+  if (document.fonts) {
+    if (document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        fitCollapsibleMetaLines(true);
+      });
+    }
+    if (typeof document.fonts.addEventListener === "function") {
+      document.fonts.addEventListener("loadingdone", function () {
+        fitCollapsibleMetaLines(true);
+      });
+    }
+  }
+
+  window.addEventListener("load", function () {
+    fitCollapsibleMetaLines(true);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        fitCollapsibleMetaLines(true);
+      });
+    }
   });
 
   if (toggleAllSummariesBtn) {
