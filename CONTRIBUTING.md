@@ -1,44 +1,25 @@
 # Contributing
 
-Thank you for helping improve Awesome Test-Time Adaptation. Contributions can
-add papers, correct metadata, repair links, or improve the taxonomy.
+Thank you for helping improve **Awesome Test-Time Adaptation**. Contributions can add landmark papers, correct metadata, repair links, or refine topic tags.
 
-## Before opening a pull request
+## Single Source of Truth (`data/papers.yml`)
 
-Please check that the proposed work:
+All paper records live in [`data/papers.yml`](data/papers.yml). Do not edit `README.md`, `TOPICS.md`, or `papers-data.js` manually — they are generated automatically by `scripts/build.py`.
 
-- uses information available at deployment time to adapt a model, its
-  statistics, prompts, memory, or predictions;
-- is a published paper or a substantive public preprint;
-- is not already listed under another year or name;
-- links to the primary paper page and, when available, the official code or
-  project page; and
-- has working links and accurate venue/year metadata.
+To add a paper:
 
-## Entry format
+1. Append a structured record to [`data/papers.yml`](data/papers.yml) with verified venue/arXiv/code/project links, full author and institutional affiliation metadata, concise summaries (`en` & `zh`), and an authoritative BibTeX entry.
+2. Run the zero-dependency build script locally to preview and update generated files:
+   ```bash
+   python3 scripts/build.py
+   ```
+3. Open a pull request (or push to `main` — GitHub Actions also runs `python3 scripts/build.py` automatically and deploys the interactive website).
 
-Add papers in reverse chronological order within the correct year in
-`README.md`. Then add a link under one or more matching sections in
-`TOPICS.md`. Use this template and keep the explanation to one sentence:
+## Pull Request Checklist
 
-```markdown
-- **METHOD** - *Full Paper Title*. Venue Year. `Method family`
-  [![Paper](https://img.shields.io/badge/Paper-arXiv-b31b1b?logo=arxiv&logoColor=white)](PAPER_URL)
-  [![Code](https://img.shields.io/badge/Code-GitHub-181717?logo=github)](CODE_URL)
-  - One sentence explaining the paper's main test-time adaptation idea.
-```
+- [ ] I checked `data/papers.yml` for duplicate titles and method names.
+- [ ] I verified the exact paper title, authors, affiliations, venue, year, and working URLs.
+- [ ] I included a proceedings-verified BibTeX entry.
+- [ ] I ran `python3 scripts/build.py` (or verified YAML formatting).
 
-Use a ⭐ only for a foundational paper or a broadly useful starting point.
-Please do not mark a paper solely because you authored it.
-
-## Pull request checklist
-
-- [ ] I searched the README for duplicate titles and method names.
-- [ ] I verified the title, venue, year, and links.
-- [ ] I used the existing entry format and method tags.
-- [ ] I added a concise, neutral description rather than promotional text.
-- [ ] I kept the pull request focused on related changes.
-- [ ] I added the paper to at least one relevant topic in `TOPICS.md`.
-
-By contributing, you agree that your contribution is made available under the
-repository's [CC0 1.0 Universal](LICENSE) dedication.
+By contributing, you agree that your contribution is made available under the repository's [CC0 1.0 Universal](LICENSE) dedication.

@@ -1,106 +1,61 @@
 # 🧩 Topics in Test-Time Adaptation
 
-This index is the topic-oriented view of the collection. The year sections in
-the [main README](README.md#papers-by-year) are the canonical paper records;
-the links below point back to those records so that metadata stays in one
-place.
+Topic-oriented index generated automatically from [`data/papers.yml`](data/papers.yml). You can also filter by multiple topics interactively on the [Awesome TTA Website](https://0917ray.github.io/Awesome-Test-Time-Adaptation/).
 
-> A paper may appear under more than one topic. This is intentional: TTA
-> methods often combine an objective, an adaptation mechanism, and a deployment
-> protocol.
+<a id="entropy-minimization"></a>
 
-## 🧪 Self-supervision and consistency
+## 📉 Entropy Minimization
 
-Methods that learn from auxiliary tasks, augmentations, or self-generated
-signals at deployment time.
+Methods driven by prediction Shannon entropy, marginal view entropy, or confidence-selected entropy minimization.
 
-- [TTT](README.md#ttt) (2020) - self-supervised auxiliary task.
-- [TTT++](README.md#ttt-plus-plus) (2021) - self-supervised feature alignment.
-- [MEMO](README.md#memo) (2022) - augmentation consistency for one sample.
-- [SPA](README.md#spa) (2025) - self-bootstrapped supervision.
-- [EcoTTA](README.md#ecotta) (2023) - self-distilled regularization.
+- [**SAR**](README.md#sar) (*Towards Stable Test-Time Adaptation in Dynamic Wild World*, ICLR 2023, Oral) — Sharpness-aware & reliable entropy minimization under wild shifts.
+- [**EATA**](README.md#eata) (*Efficient Test-Time Model Adaptation without Forgetting*, ICML 2022) — Active reliable/non-redundant sample selection + Fisher anti-forgetting.
+- [**MEMO**](README.md#memo) (*MEMO: Test Time Robustness via Adaptation and Augmentation*, NeurIPS 2022) — Single-sample marginal entropy minimization across augmented views.
+- [**TPT**](README.md#tpt) (*Test-Time Prompt Tuning for Zero-Shot Generalization in Vision-Language Models*, NeurIPS 2022) — Single-sample prompt tuning for VLMs (CLIP) with confidence selection.
+- [**Tent**](README.md#tent) (*Tent: Fully Test-Time Adaptation by Entropy Minimization*, ICLR 2021, Spotlight) — Online batch entropy minimization on BN affine parameters.
 
-## 📉 Entropy, uncertainty, and sample selection
+<a id="online-stream"></a>
 
-Methods that use confidence, entropy, uncertainty, or reliability filtering to
-decide which test examples should influence adaptation.
+## 🔄 Online Stream
 
-- [Tent](README.md#tent) (2021) - entropy minimization.
-- [EATA](README.md#eata) (2022) - informative sample selection.
-- [SAR](README.md#sar) (2023) - reliable entropy selection and sharpness awareness.
-- [DeYO](README.md#deyo) (2024) - disentangled-factor sample selection.
-- [ReCAP](README.md#recap) (2025) - regional confidence proxy.
-- [TEA](README.md#tea) (2024) - energy-based confidence signal.
+Methods updating model statistics or parameters online across incoming unlabeled test batches or streams.
 
-## 🧮 Statistics, prototypes, and parameter-free adaptation
+- [**TEA**](README.md#tea) (*TEA: Test-time Energy Adaptation*, CVPR 2024) — Energy-based model transformation & test energy distribution alignment.
+- [**SAR**](README.md#sar) (*Towards Stable Test-Time Adaptation in Dynamic Wild World*, ICLR 2023, Oral) — Sharpness-aware & reliable entropy minimization under wild shifts.
+- [**EATA**](README.md#eata) (*Efficient Test-Time Model Adaptation without Forgetting*, ICML 2022) — Active reliable/non-redundant sample selection + Fisher anti-forgetting.
+- [**Tent**](README.md#tent) (*Tent: Fully Test-Time Adaptation by Entropy Minimization*, ICLR 2021, Spotlight) — Online batch entropy minimization on BN affine parameters.
 
-Methods that adapt normalization statistics, classifier prototypes, cached
-examples, or output probabilities without full model updates.
+<a id="single-sample"></a>
 
-- [BN Adapt](README.md#bn-adapt) (2020) - target-domain normalization statistics.
-- [T3A](README.md#t3a) (2021) - pseudo-prototype classifier adjustment.
-- [LAME](README.md#lame) (2022) - parameter-free graph label assignment.
-- [Universal TTA](README.md#universal-tta) (2024) - weight ensembles and prior correction.
-- [TDA](README.md#tda) (2024) - positive and negative CLIP caches.
-- [FreeTTA](README.md#freetta) (2025) - online expectation-maximization.
+## 🎯 Single-Sample
 
-## 🔄 Continual and online streams
+Methods capable of adapting from a single test example (instance-wise augmentation or batch-size-1 streams).
 
-Methods designed for sequential, non-stationary, or temporally correlated test
-data.
+- [**SAR**](README.md#sar) (*Towards Stable Test-Time Adaptation in Dynamic Wild World*, ICLR 2023, Oral) — Sharpness-aware & reliable entropy minimization under wild shifts.
+- [**MEMO**](README.md#memo) (*MEMO: Test Time Robustness via Adaptation and Augmentation*, NeurIPS 2022) — Single-sample marginal entropy minimization across augmented views.
+- [**TPT**](README.md#tpt) (*Test-Time Prompt Tuning for Zero-Shot Generalization in Vision-Language Models*, NeurIPS 2022) — Single-sample prompt tuning for VLMs (CLIP) with confidence selection.
 
-- [CoTTA](README.md#cotta) (2022) - teacher averaging and stochastic restoration.
-- [NOTE](README.md#note) (2022) - temporal-correlation robustness.
-- [RMT](README.md#rmt) (2023) - robust mean teacher.
-- [RoTTA](README.md#rotta) (2023) - category-balanced memory.
-- [EcoTTA](README.md#ecotta) (2023) - memory-efficient continual adaptation.
-- [ViDA](README.md#vida) (2024) - homeostatic visual domain adapters.
-- [ReCAP](README.md#recap) (2025) - wild test-stream adaptation.
-- [DynaPrompt](README.md#dynaprompt) (2025) - dynamic online prompts.
+<a id="stability-anti-forgetting"></a>
 
-## 👁️ Vision-language and prompt adaptation
+## 🛡️ Stability & Anti-Forgetting
 
-Methods that adapt CLIP-like models through prompt parameters, caches, or
-vision-language representations.
+Methods addressing unreliable gradients, catastrophic forgetting, flat minima, or wild distribution shifts.
 
-- [TDA](README.md#tda) (2024) - efficient CLIP test-time adaptation.
-- [DynaPrompt](README.md#dynaprompt) (2025) - dynamic prompt tuning.
-- [ViDA](README.md#vida) (2024) - adapter-based visual adaptation.
+- [**SAR**](README.md#sar) (*Towards Stable Test-Time Adaptation in Dynamic Wild World*, ICLR 2023, Oral) — Sharpness-aware & reliable entropy minimization under wild shifts.
+- [**EATA**](README.md#eata) (*Efficient Test-Time Model Adaptation without Forgetting*, ICML 2022) — Active reliable/non-redundant sample selection + Fisher anti-forgetting.
 
-## ⚡ Efficient and forward-only adaptation
+<a id="vlm-prompt"></a>
 
-Methods that reduce gradient cost, memory, or the number of updated
-parameters.
+## 👁️ VLM & Prompt
 
-- [FOA](README.md#foa) (2024) - forward-only derivative-free adaptation.
-- [LAME](README.md#lame) (2022) - no parameter updates.
-- [FreeTTA](README.md#freetta) (2025) - online EM without gradients.
-- [EcoTTA](README.md#ecotta) (2023) - compact meta networks.
-- [EATA](README.md#eata) (2022) - efficient updates with anti-forgetting constraints.
+Methods adapting pretrained Vision-Language Models (such as CLIP) via test-time prompt tuning or caches.
 
-## 🧬 Representation steering and lightweight components
+- [**TPT**](README.md#tpt) (*Test-Time Prompt Tuning for Zero-Shot Generalization in Vision-Language Models*, NeurIPS 2022) — Single-sample prompt tuning for VLMs (CLIP) with confidence selection.
 
-Methods that adapt a small set of modules, adapters, or representation-level
-components while keeping most of the pretrained model stable.
+<a id="energy-generative"></a>
 
-- [SPeaR](README.md#spear) (2026) - lightweight representation steering.
-- [ViDA](README.md#vida) (2024) - homeostatic visual domain adapters.
-- [DynaPrompt](README.md#dynaprompt) (2025) - lightweight dynamic prompts.
+## ⚡ Energy & Generative
 
-## 📊 Surveys, evaluation, and benchmarks
+Methods aligning test distributions through energy-based models (EBMs) or generative objectives.
 
-Resources that define protocols, compare methods, or document common failure
-modes.
-
-- [TTAB](README.md#ttab) (2023) - pitfalls and evaluation protocols.
-- [A Comprehensive Survey on TTA](README.md#surveys-and-benchmarks) (2024).
-- [In Search of Lost Online TTA](README.md#surveys-and-benchmarks) (2024).
-- [Beyond Model Adaptation at Test Time](README.md#surveys-and-benchmarks) (2024).
-- [Benchmarking TTA against Distribution Shifts](README.md#surveys-and-benchmarks) (2023).
-
-## ➕ Adding a topic
-
-When adding a paper, keep its primary record under the appropriate year in the
-[README](README.md), add a stable anchor, and then link it from one or more
-topic sections here. See [CONTRIBUTING.md](CONTRIBUTING.md) for the entry
-format.
+- [**TEA**](README.md#tea) (*TEA: Test-time Energy Adaptation*, CVPR 2024) — Energy-based model transformation & test energy distribution alignment.
