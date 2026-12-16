@@ -9,6 +9,9 @@ Topic-oriented index generated automatically from [`data/papers.yml`](data/paper
 Methods driven by prediction Shannon entropy, marginal view entropy, or confidence-selected entropy minimization.
 
 - [**Ramen**](README.md#ramen) (*Ramen: Robust Test-Time Adaptation of Vision-Language Models with Active Sample Selection*, CVPR 2026) — Active sample selection & embedding-gradient cache for mixed-domain VLMs.
+- [**O-TPT**](README.md#otpt) (*O-TPT: Orthogonality Constraints for Calibrating Test-time Prompt Tuning in Vision-Language Models*, CVPR 2025, Highlight) — Calibrated VLM prompt tuning via orthogonality constraints on class text embeddings.
+- [**R-TPT**](README.md#rtpt) (*R-TPT: Improving Adversarial Robustness of Vision-Language Models through Test-Time Prompt Tuning*, CVPR 2025) — Adversarially robust VLM prompt tuning via pointwise entropy & reliability ensembling.
+- [**C-TPT**](README.md#ctpt) (*C-TPT: Calibrated Test-Time Prompt Tuning for Vision-Language Models via Text Feature Dispersion*, ICLR 2024) — Calibrated VLM prompt tuning via Average Text Feature Dispersion (ATFD) maximization.
 - [**SAR**](README.md#sar) (*Towards Stable Test-Time Adaptation in Dynamic Wild World*, ICLR 2023, Oral) — Sharpness-aware & reliable entropy minimization under wild shifts.
 - [**EATA**](README.md#eata) (*Efficient Test-Time Model Adaptation without Forgetting*, ICML 2022) — Active reliable/non-redundant sample selection + Fisher anti-forgetting.
 - [**MEMO**](README.md#memo) (*MEMO: Test Time Robustness via Adaptation and Augmentation*, NeurIPS 2022) — Single-sample marginal entropy minimization across augmented views.
@@ -33,6 +36,9 @@ Methods updating model statistics or parameters online across incoming unlabeled
 
 Methods capable of adapting from a single test example (instance-wise augmentation or batch-size-1 streams).
 
+- [**O-TPT**](README.md#otpt) (*O-TPT: Orthogonality Constraints for Calibrating Test-time Prompt Tuning in Vision-Language Models*, CVPR 2025, Highlight) — Calibrated VLM prompt tuning via orthogonality constraints on class text embeddings.
+- [**R-TPT**](README.md#rtpt) (*R-TPT: Improving Adversarial Robustness of Vision-Language Models through Test-Time Prompt Tuning*, CVPR 2025) — Adversarially robust VLM prompt tuning via pointwise entropy & reliability ensembling.
+- [**C-TPT**](README.md#ctpt) (*C-TPT: Calibrated Test-Time Prompt Tuning for Vision-Language Models via Text Feature Dispersion*, ICLR 2024) — Calibrated VLM prompt tuning via Average Text Feature Dispersion (ATFD) maximization.
 - [**SAR**](README.md#sar) (*Towards Stable Test-Time Adaptation in Dynamic Wild World*, ICLR 2023, Oral) — Sharpness-aware & reliable entropy minimization under wild shifts.
 - [**MEMO**](README.md#memo) (*MEMO: Test Time Robustness via Adaptation and Augmentation*, NeurIPS 2022) — Single-sample marginal entropy minimization across augmented views.
 - [**TPT**](README.md#tpt) (*Test-Time Prompt Tuning for Zero-Shot Generalization in Vision-Language Models*, NeurIPS 2022) — Single-sample prompt tuning for VLMs (CLIP) with confidence selection.
@@ -53,6 +59,9 @@ Methods addressing unreliable gradients, catastrophic forgetting, flat minima, o
 Methods adapting pretrained Vision-Language Models (such as CLIP) via test-time prompt tuning or caches.
 
 - [**Ramen**](README.md#ramen) (*Ramen: Robust Test-Time Adaptation of Vision-Language Models with Active Sample Selection*, CVPR 2026) — Active sample selection & embedding-gradient cache for mixed-domain VLMs.
+- [**O-TPT**](README.md#otpt) (*O-TPT: Orthogonality Constraints for Calibrating Test-time Prompt Tuning in Vision-Language Models*, CVPR 2025, Highlight) — Calibrated VLM prompt tuning via orthogonality constraints on class text embeddings.
+- [**R-TPT**](README.md#rtpt) (*R-TPT: Improving Adversarial Robustness of Vision-Language Models through Test-Time Prompt Tuning*, CVPR 2025) — Adversarially robust VLM prompt tuning via pointwise entropy & reliability ensembling.
+- [**C-TPT**](README.md#ctpt) (*C-TPT: Calibrated Test-Time Prompt Tuning for Vision-Language Models via Text Feature Dispersion*, ICLR 2024) — Calibrated VLM prompt tuning via Average Text Feature Dispersion (ATFD) maximization.
 - [**TPT**](README.md#tpt) (*Test-Time Prompt Tuning for Zero-Shot Generalization in Vision-Language Models*, NeurIPS 2022) — Single-sample prompt tuning for VLMs (CLIP) with confidence selection.
 
 <a id="energy-generative"></a>
