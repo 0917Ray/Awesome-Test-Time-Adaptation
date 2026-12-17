@@ -371,6 +371,45 @@
       url       = {https://openaccess.thecvf.com/content/CVPR2025/html/Sheng_R-TPT_Improving_Adversarial_Robustness_of_Vision-Language_Models_through_Test-Time_Prompt_CVPR_2025_paper.html}
     }
 
+- id: atpt
+  method: "A-TPT"
+  title: "A-TPT: Angular Diversity Calibration Properties for Test-Time Prompt Tuning of Vision-Language Models"
+  year: 2026
+  venue: "ICLR"
+  venue_detail: ""
+  honor_en: ""
+  honor_zh: ""
+  honor_short: ""
+  landmark: true
+  topics:
+    - "VLM & Prompt"
+    - "Single-Sample"
+    - "Entropy Minimization"
+  authors_en: "Shihab Aaqil Ahamed, Udaya S.K.P. Miriya Thanthrige, Ranga Rodrigo, Muhammad Haris Khan"
+  authors_zh: "Shihab Aaqil Ahamed, Udaya S.K.P. Miriya Thanthrige, Ranga Rodrigo, Muhammad Haris Khan"
+  affiliations_en: "University of Moratuwa · Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)"
+  affiliations_zh: "莫勒图沃大学（University of Moratuwa） · 穆罕默德·本·扎耶德人工智能大学（MBZUAI）"
+  mechanism_en: "Calibrated VLM prompt tuning via hyperspherical angular diversity (max-min pairwise angle)"
+  mechanism_zh: "最大化单位超球面最小成对角距离（角多样性）以校准测试时提示微调"
+  takeaway_en: "Reveals why both Euclidean centroid dispersion (<strong>C-TPT</strong>) and cosine orthogonality regularization (<strong>O-TPT</strong>) remain geometrically suboptimal for VLM prompt calibration: orthogonality cannot be satisfied when the class count exceeds the embedding dimension (<em>N</em> &gt; <em>D</em>), underutilizes the hypersphere when <em>N</em> &lt; <em>D</em>, and suffers from vanishing gradients on near-collinear text features. <strong>A-TPT</strong> directly maximizes the <strong>minimum pairwise angular distance</strong> (via clamped arccos) among normalized class text embeddings alongside marginal entropy minimization, promoting uniform hyperspherical <strong>angular diversity</strong> with angle-independent gradient norms to achieve superior Expected Calibration Error (ECE) across fine-grained, distribution-shift, and medical benchmarks."
+  takeaway_zh: "深入揭示了欧氏质心离散度（<strong>C-TPT</strong>）与余弦正交约束（<strong>O-TPT</strong>）在测试时提示校准中的几何与优化局限：当类别数超过特征维度（<em>N</em> &gt; <em>D</em>）时严格正交不可达易致特征局部聚集，当 <em>N</em> &lt; <em>D</em> 时又无法充分利用超球面空间，且基于余弦相似度的正交损失在特征近似共线（夹角趋近 0）时存在梯度消失问题。<strong>A-TPT</strong> 在边缘熵最小化的同时直接最大化归一化类别文本特征间的<strong>最小成对角距离（Angular Diversity）</strong>，以与夹角无关的稳定梯度引导文本特征在单位超球面上均匀分布，在细粒度分类、自然分布偏移及医学影像基准上显著降低了预期校准误差（ECE）。"
+  arxiv_id: "2510.26441"
+  arxiv_url: "https://arxiv.org/abs/2510.26441"
+  venue_short_label: "OpenReview"
+  venue_link_label: "ICLR OpenReview"
+  venue_url: "https://openreview.net/forum?id=VhlSBZebEw"
+  pdf_url: "https://openreview.net/pdf?id=VhlSBZebEw"
+  code_url: "https://github.com/MB-Shihab-Aaqil-Ahamed/A-TPT"
+  project_url: "https://mb-shihab-aaqil-ahamed.github.io/A-TPT/"
+  bibtex: |
+    @inproceedings{ahamed2026atpt,
+      title     = {A-TPT: Angular Diversity Calibration Properties for Test-Time Prompt Tuning of Vision-Language Models},
+      author    = {Ahamed, Shihab Aaqil and Miriya Thanthrige, Udaya S.K.P. and Rodrigo, Ranga and Khan, Muhammad Haris},
+      booktitle = {International Conference on Learning Representations (ICLR)},
+      year      = {2026},
+      url       = {https://openreview.net/forum?id=VhlSBZebEw}
+    }
+
 - id: ramen
   method: "Ramen"
   title: "Ramen: Robust Test-Time Adaptation of Vision-Language Models with Active Sample Selection"

@@ -8,6 +8,7 @@ Topic-oriented index generated automatically from [`data/papers.yml`](data/paper
 
 Methods driven by prediction Shannon entropy, marginal view entropy, or confidence-selected entropy minimization.
 
+- [**A-TPT**](README.md#atpt) (*A-TPT: Angular Diversity Calibration Properties for Test-Time Prompt Tuning of Vision-Language Models*, ICLR 2026) — Calibrated VLM prompt tuning via hyperspherical angular diversity (max-min pairwise angle).
 - [**Ramen**](README.md#ramen) (*Ramen: Robust Test-Time Adaptation of Vision-Language Models with Active Sample Selection*, CVPR 2026) — Active sample selection & embedding-gradient cache for mixed-domain VLMs.
 - [**O-TPT**](README.md#otpt) (*O-TPT: Orthogonality Constraints for Calibrating Test-time Prompt Tuning in Vision-Language Models*, CVPR 2025, Highlight) — Calibrated VLM prompt tuning via orthogonality constraints on class text embeddings.
 - [**R-TPT**](README.md#rtpt) (*R-TPT: Improving Adversarial Robustness of Vision-Language Models through Test-Time Prompt Tuning*, CVPR 2025) — Adversarially robust VLM prompt tuning via pointwise entropy & reliability ensembling.
@@ -36,6 +37,7 @@ Methods updating model statistics or parameters online across incoming unlabeled
 
 Methods capable of adapting from a single test example (instance-wise augmentation or batch-size-1 streams).
 
+- [**A-TPT**](README.md#atpt) (*A-TPT: Angular Diversity Calibration Properties for Test-Time Prompt Tuning of Vision-Language Models*, ICLR 2026) — Calibrated VLM prompt tuning via hyperspherical angular diversity (max-min pairwise angle).
 - [**O-TPT**](README.md#otpt) (*O-TPT: Orthogonality Constraints for Calibrating Test-time Prompt Tuning in Vision-Language Models*, CVPR 2025, Highlight) — Calibrated VLM prompt tuning via orthogonality constraints on class text embeddings.
 - [**R-TPT**](README.md#rtpt) (*R-TPT: Improving Adversarial Robustness of Vision-Language Models through Test-Time Prompt Tuning*, CVPR 2025) — Adversarially robust VLM prompt tuning via pointwise entropy & reliability ensembling.
 - [**C-TPT**](README.md#ctpt) (*C-TPT: Calibrated Test-Time Prompt Tuning for Vision-Language Models via Text Feature Dispersion*, ICLR 2024) — Calibrated VLM prompt tuning via Average Text Feature Dispersion (ATFD) maximization.
@@ -58,6 +60,7 @@ Methods addressing unreliable gradients, catastrophic forgetting, flat minima, o
 
 Methods adapting pretrained Vision-Language Models (such as CLIP) via test-time prompt tuning or caches.
 
+- [**A-TPT**](README.md#atpt) (*A-TPT: Angular Diversity Calibration Properties for Test-Time Prompt Tuning of Vision-Language Models*, ICLR 2026) — Calibrated VLM prompt tuning via hyperspherical angular diversity (max-min pairwise angle).
 - [**Ramen**](README.md#ramen) (*Ramen: Robust Test-Time Adaptation of Vision-Language Models with Active Sample Selection*, CVPR 2026) — Active sample selection & embedding-gradient cache for mixed-domain VLMs.
 - [**O-TPT**](README.md#otpt) (*O-TPT: Orthogonality Constraints for Calibrating Test-time Prompt Tuning in Vision-Language Models*, CVPR 2025, Highlight) — Calibrated VLM prompt tuning via orthogonality constraints on class text embeddings.
 - [**R-TPT**](README.md#rtpt) (*R-TPT: Improving Adversarial Robustness of Vision-Language Models through Test-Time Prompt Tuning*, CVPR 2025) — Adversarially robust VLM prompt tuning via pointwise entropy & reliability ensembling.
